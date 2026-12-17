@@ -62,7 +62,7 @@ The exact commands and thresholds are in `.github/workflows/ci.yml` and
 
 ## Vulnerability reporting
 
-Use GitHub's private advisory flow described in [`SECURITY.md`](https://github.com/your-org/your-repo/blob/main/SECURITY.md).
+Use GitHub's private advisory flow described in [`SECURITY.md`](https://github.com/hacker-194/IshAstra/blob/main/SECURITY.md).
 There is no paid bounty and no contractual response SLA. Do not send reports to
 an address that is not listed there.
 

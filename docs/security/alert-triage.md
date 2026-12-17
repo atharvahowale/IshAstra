@@ -12,7 +12,7 @@ GitHub API. Counts are what the API returned, not estimates.
 | **Code scanning total** | **285** |
 | Dismissed code-scanning alerts | 48 |
 | Secret scanning | 0 |
-| Dependabot | 0 (tornado 6.6.1 / mitmproxy 12.3.2 in `uv.lock`) |
+| Dependabot | 0 |
 
 Dispositions are one of: **fixed** (code changed), **resolved** (alert closed),
 **test-only**, **false positive**, **accepted** (risk accepted with an expiry),

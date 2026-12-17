@@ -7,14 +7,14 @@ SLA, paid support contract, or guaranteed response time.
 
 | Topic | Channel |
 |---|---|
-| Usage questions, bug reports, feature requests | [GitHub Issues](https://github.com/your-org/your-repo/issues) |
-| Security vulnerabilities | **Private advisory only:** <https://github.com/your-org/your-repo/security/advisories/new>. Do not open a public issue. |
+| Usage questions, bug reports, feature requests | [GitHub Issues](https://github.com/hacker-194/IshAstra/issues) |
+| Security vulnerabilities | **Private advisory only:** <https://github.com/hacker-194/IshAstra/security/advisories/new>. Do not open a public issue. |
 | Contributing | [CONTRIBUTING.md](CONTRIBUTING.md) and [GOVERNANCE.md](GOVERNANCE.md) |
 
 ## Before opening an issue
 
 - Check the [documentation index](docs/index.md), [Limitations](README.md#limitations)
-  and [SECURITY.md](SECURITY.md#deliberate-limitations).
+  and [SECURITY.md](SECURITY.md#limitations).
 - Run `ishastra --version` and include it.
 - Include the command, the expected and actual result, and relevant logs with
   secrets, hostnames and scope documents redacted.

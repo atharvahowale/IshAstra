@@ -94,11 +94,11 @@ ishastra-collab = "ishastra.core.collab:main"
 ishastra-operator = "ishastra.operator.main:run_operator"
 
 [project.urls]
-Homepage = "https://github.com/your-org/your-repo"
-Documentation = "https://github.com/your-org/your-repo/tree/main/docs"
-Repository = "https://github.com/your-org/your-repo"
-Issues = "https://github.com/your-org/your-repo/issues"
-Changelog = "https://github.com/your-org/your-repo/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/hacker-194/IshAstra"
+Documentation = "https://github.com/hacker-194/IshAstra/tree/main/docs"
+Repository = "https://github.com/hacker-194/IshAstra"
+Issues = "https://github.com/hacker-194/IshAstra/issues"
+Changelog = "https://github.com/hacker-194/IshAstra/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -2851,7 +2851,7 @@ jobs:
       - name: Install Ishastra
         run: |
           pip install -U pip
-          pip install "ishastra @ git+https://github.com/your-org/your-repo"
+          pip install "ishastra @ git+https://github.com/hacker-194/IshAstra"
 
       - name: Install optional scanners
         run: |

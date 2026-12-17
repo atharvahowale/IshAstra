@@ -11,7 +11,7 @@ authorization, with a scope document that limits the permitted targets.
 - Create a narrow scope document and sign it with an operator-controlled
   Ed25519 key. Keep the private key off the assessment host where practical.
 - Review
-  [acceptable use](https://github.com/your-org/your-repo/blob/main/ACCEPTABLE_USE.md) and the
+  [acceptable use](https://github.com/hacker-194/IshAstra/blob/main/ACCEPTABLE_USE.md) and the
   [production limitations](../quickstart/production.md).
 
 ## CLI workflow

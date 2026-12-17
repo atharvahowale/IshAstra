@@ -523,7 +523,7 @@ def generate_sarif(report: AuditReport) -> str:
                     "driver": {
                         "name": "Ishastra Security Audit",
                         "version": report.version,
-                        "informationUri": "https://github.com/your-org/your-repo",
+                        "informationUri": "https://github.com/hacker-194/IshAstra",
                         "rules": [],
                     }
                 },

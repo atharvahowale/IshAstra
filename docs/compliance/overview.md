@@ -63,6 +63,6 @@ certification status:
 - [PCI DSS 4.0.1](pci-dss.md)
 
 For evidence and product-claim limits, see
-[CLAIMS.md](https://github.com/your-org/your-repo/blob/main/CLAIMS.md),
+[CLAIMS.md](https://github.com/hacker-194/IshAstra/blob/main/CLAIMS.md),
 [production deployment](../quickstart/production.md), and
 [known limitations](../operations/limitations.md).

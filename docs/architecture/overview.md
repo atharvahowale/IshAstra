@@ -56,7 +56,7 @@ automatic PostgreSQL failover, or an availability SLA. See
 
 ## Further reading
 
-- [Root architecture reference](https://github.com/your-org/your-repo/blob/main/ARCHITECTURE.md)
+- [Root architecture reference](https://github.com/hacker-194/IshAstra/blob/main/ARCHITECTURE.md)
 - [Assessments API](../api/assessments.md)
-- [PostgreSQL Compose deployment](https://github.com/your-org/your-repo/blob/main/deploy/single-host/README.md)
-- [Claims and verification status](https://github.com/your-org/your-repo/blob/main/CLAIMS.md)
+- [PostgreSQL Compose deployment](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md)
+- [Claims and verification status](https://github.com/hacker-194/IshAstra/blob/main/CLAIMS.md)

@@ -6,7 +6,7 @@ their limits. It is not a certification or an availability guarantee.
 ## Status and supported topology
 
 The supported PostgreSQL deployment baseline is a **single Linux host** running
-the [single-host Compose stack](https://github.com/your-org/your-repo/blob/main/deploy/single-host/README.md). It uses
+the [single-host Compose stack](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md). It uses
 PostgreSQL, a one-shot migration service, a restricted runtime database role,
 Redis for shared rate limits, an API process with PostgreSQL queue consumers,
 a gateway service, and Caddy for TLS. SQLite remains available for local use
@@ -29,7 +29,7 @@ the Compose stack and is not a substitute for per-job isolation.
 
 ## Deploy the PostgreSQL stack
 
-Follow the [single-host deployment runbook](https://github.com/your-org/your-repo/blob/main/deploy/single-host/README.md)
+Follow the [single-host deployment runbook](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md)
 for prerequisites, secrets, signed-scope provisioning, startup, backups, and
 upgrade steps. In brief:
 

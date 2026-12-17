@@ -11,7 +11,7 @@ Install IshAstra, create an authorization scope, and run your first assessment.
 ## 1. Run the demo
 
 ```bash
-git clone https://github.com/your-org/your-repo.git
+git clone https://github.com/hacker-194/IshAstra.git
 cd IshAstra
 python3 -m venv .venv && . .venv/bin/activate
 pip install -c constraints.txt -e .

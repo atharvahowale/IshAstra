@@ -3,7 +3,7 @@
    Single source of truth for colors, spacing, typography, shadows, radii,
    transitions, z-index, and semantic aliases.
    Served from the app's static directory so the wheel and image ship it.
-   Used by: app styles.css, landing/index.html
+   Used by: app styles.css
    ========================================================================== */
 
 :root {
@@ -251,8 +251,7 @@
   --mobile-header-height: 56px;
   --sidebar-width: 260px;
   --max-content-width: 1280px;
-  --max-landing-width: 1120px;
-
+  
   /* ===== FOCUS RING ===== */
   --focus-ring-width: 2px;
   --focus-ring-color: var(--brand-gold);

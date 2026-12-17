@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         **⚠️ This template creates a PRIVATE security advisory, not a public issue.**
-        Use GitHub's private advisory flow at: https://github.com/your-org/your-repo/security/advisories/new
+        Use GitHub's private advisory flow at: https://github.com/hacker-194/IshAstra/security/advisories/new
 
         Only use this template if you cannot use the advisory flow. Reports here will be visible to maintainers only.
   - type: textarea

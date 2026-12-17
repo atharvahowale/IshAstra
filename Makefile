@@ -1,4 +1,4 @@
-REGISTRY ?= your-registry.io/your-org
+REGISTRY ?= ghcr.io/hacker-194
 TAG ?= v4.0.0
 NAMESPACE ?= ishastra-system
 RELEASE ?= ishastra

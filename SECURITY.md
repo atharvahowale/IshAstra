@@ -23,7 +23,7 @@ Only the latest release on `main` receives security fixes.
 
 Use GitHub's private advisory flow:
 
-1. Open <https://github.com/your-org/your-repo/security/advisories/new>.
+1. Open <https://github.com/hacker-194/IshAstra/security/advisories/new>.
 2. Describe the impact, affected version/commit, and a minimal reproduction.
 3. If the report involves a live target, use only targets you are authorized to
    test.

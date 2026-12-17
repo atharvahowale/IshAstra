@@ -60,8 +60,8 @@ locks, which transaction pooling breaks. Then run migrations once and install:
 
 ```bash
 kubectl run ishastra-migrate --rm -i --restart=Never \
-  --image=your-registry.io/your-org/ishastra:4.0.0 \
-  --overrides='{"apiVersion":"v1","spec":{"containers":[{"name":"ishastra-migrate","image":"your-registry.io/your-org/ishastra:4.0.0","args":["migrate"],"env":[{"name":"ISHASTRA_ENV","value":"development"},{"name":"ISHASTRA_DATABASE_URL","valueFrom":{"secretKeyRef":{"name":"supabase-database","key":"database-url"}}}]}]}}'
+  --image=ghcr.io/hacker-194/ishastra:4.0.0 \
+  --overrides='{"apiVersion":"v1","spec":{"containers":[{"name":"ishastra-migrate","image":"ghcr.io/hacker-194/ishastra:4.0.0","args":["migrate"],"env":[{"name":"ISHASTRA_ENV","value":"development"},{"name":"ISHASTRA_DATABASE_URL","valueFrom":{"secretKeyRef":{"name":"supabase-database","key":"database-url"}}}]}]}}'
 
 helm upgrade --install ishastra deploy/helm/ishastra \
   -f deploy/helm/ishastra/values-prod.yaml \

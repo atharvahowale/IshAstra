@@ -3,51 +3,48 @@
 # it cannot prove the change did not widen the authorization boundary.
 
 # Default: everything needs a maintainer review.
-* @your-github-handle
+* @hacker-194
 
 # The authorization core is the product's moat and is TLA+-verified. Changes
 # here can silently widen what the platform is willing to connect to, so they
 # never ship on a green test run alone.
-/src/ishastra/security/authorization/scope.py @your-github-handle
-/src/ishastra/core/scope_signing.py @your-github-handle
-/src/ishastra/core/scope_breakglass.py @your-github-handle
-/src/ishastra/core/authz.py @your-github-handle
-/docs/tla/ @your-github-handle
+/src/ishastra/security/authorization/scope.py @hacker-194
+/src/ishastra/core/scope_signing.py @hacker-194
+/src/ishastra/core/scope_breakglass.py @hacker-194
+/src/ishastra/core/authz.py @hacker-194
+/docs/tla/ @hacker-194
 
 # Additional security-critical modules
-/src/ishastra/security/egress/gateway.py @your-github-handle
-/src/ishastra/security/capabilities/ @your-github-handle
+/src/ishastra/security/egress/gateway.py @hacker-194
+/src/ishastra/security/capabilities/ @hacker-194
 
 # API and core business logic
-/src/ishastra/api/ @your-github-handle
-/src/ishastra/core/ @your-github-handle
-/src/ishastra/execution/ @your-github-handle
-/src/ishastra/data/ @your-github-handle
-/src/ishastra/compliance/ @your-github-handle
-/src/ishastra/integrations/ @your-github-handle
-/src/ishastra/lab/ @your-github-handle
-/src/ishastra/operator/ @your-github-handle
-/src/ishastra/plugins/ @your-github-handle
-/src/ishastra/security/ @your-github-handle
+/src/ishastra/api/ @hacker-194
+/src/ishastra/core/ @hacker-194
+/src/ishastra/execution/ @hacker-194
+/src/ishastra/data/ @hacker-194
+/src/ishastra/compliance/ @hacker-194
+/src/ishastra/integrations/ @hacker-194
+/src/ishastra/lab/ @hacker-194
+/src/ishastra/operator/ @hacker-194
+/src/ishastra/plugins/ @hacker-194
+/src/ishastra/security/ @hacker-194
 
 # Kubernetes and deployment infrastructure
-/deploy/helm/ishastra/ @your-github-handle
-/deploy/kustomize/ @your-github-handle
-/deploy/monitoring/ @your-github-handle
-/deploy/nginx/ @your-github-handle
-/deploy/postgres/ @your-github-handle
-/deploy/firewall/ @your-github-handle
-
-# Frontend / landing page
-/landing/ @your-github-handle
+/deploy/helm/ishastra/ @hacker-194
+/deploy/kustomize/ @hacker-194
+/deploy/monitoring/ @hacker-194
+/deploy/nginx/ @hacker-194
+/deploy/postgres/ @hacker-194
+/deploy/firewall/ @hacker-194
 
 # Documentation
-/docs/ @your-github-handle
+/docs/ @hacker-194
 
 # Supply chain and release plumbing.
-/.github/ @your-github-handle
-/Dockerfile @your-github-handle
-/SECURITY.md @your-github-handle
+/.github/ @hacker-194
+/Dockerfile @hacker-194
+/SECURITY.md @hacker-194
 
 # Tests
-/tests/ @your-github-handle
+/tests/ @hacker-194

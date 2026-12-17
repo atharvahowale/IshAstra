@@ -54,7 +54,7 @@ python scripts/assessment_load_check.py \
 
 The 1-hour `soak-paced-assessment` job in `.github/workflows/soak.yml` ran on
 2026-12-05 and uploaded `soak-paced-results`
-([run](https://github.com/your-org/your-repo/actions/runs/47469285362),
+([run](https://github.com/hacker-194/IshAstra/actions/runs/47469285362),
 [artifact copy](benchmarks/soak-1h-2026-12-05.txt)). Its p95 is within 0.1% of
 the 60-second local p95. The 1,770 `partial` jobs are terminal assessment
 results with incomplete coverage, not failed requests; the harness reports no

@@ -1,7 +1,7 @@
 # Capacity and scaling
 
 The supported production baseline is a single host running the
-[PostgreSQL Compose deployment](https://github.com/your-org/your-repo/blob/main/deploy/single-host/README.md). There is
+[PostgreSQL Compose deployment](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md). There is
 no supported multi-host scaling or automatic failover topology.
 
 ## Scale vertically

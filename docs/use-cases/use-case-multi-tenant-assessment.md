@@ -16,7 +16,7 @@ that organization can collaborate on jobs and findings.
 
 1. Create an organization and manage its teams and memberships using the
    organization routes shown in the
-   [README](https://github.com/your-org/your-repo/blob/main/README.md).
+   [README](https://github.com/hacker-194/IshAstra/blob/main/README.md).
 2. Submit assessments to `POST /api/assess` with an authorized `target`,
    `profile`, and organization association where supported by the deployed API.
    The [Assessments API](../api/assessments.md) and instance `/openapi.json`

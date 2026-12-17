@@ -137,12 +137,12 @@ Exit criteria for 30-60 days (updated):
 | | |
 |---|---|
 | **Status** | In progress: public repository with CI, single maintainer |
-| **Work** | Public repository with CI, `GOVERNANCE.md`, ten `good first issue`s, adapter plugin registry, weekly release cadence. Repo is public at GitHub.com/your-org/your-repo. |
+| **Work** | Public repository with CI, `GOVERNANCE.md`, ten `good first issue`s, adapter plugin registry, weekly release cadence. Repo is public at GitHub.com/hacker-194/IshAstra. |
 | **Exit criterion** | 5 external contributors, 2 third-party adapters, 100+ weekly PyPI downloads |
 
 ## Not planned
 
-New scanner engines, additional language adapters, an LLM analyst, a policy DSL,
+New scanner engines, additional language adapters, a policy DSL,
 a marketplace, mobile clients, and integrations beyond what a design partner
 actually blocks on. Every one of these is easier than the gates above and none
 of them moves the needle.
@@ -183,7 +183,7 @@ criterion belong here.
 
 | Item | Why | Exit criterion |
 | :--- | :-- | :------------- |
-| Ten good-first issues | Gate 6 asks for five external contributors | Issues labelled and linked from `GOOD_FIRST_ISSUES.md` |
+| Ten good-first issues | Gate 6 asks for five external contributors | Issues labelled and linked from `.github/GOOD_FIRST_ISSUES.md` |
 | `SECURITY-INSIGHTS.yml` | Machine-readable posture next to human docs | File validates against the OpenSSF schema |
 | SBOM and signatures on the release page | They are produced but must be easy to find | `dist/*.spdx.json` and `SHA256SUMS.sigstore.json` attached to the GitHub release |
 

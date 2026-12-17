@@ -6,7 +6,7 @@ multi-replica operation, workload isolation, or high availability. Do not
 expose an installation to production traffic based only on these manifests.
 
 The supported PostgreSQL baseline is the
-[single-host Compose deployment](https://github.com/your-org/your-repo/blob/main/deploy/single-host/README.md).
+[single-host Compose deployment](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md).
 
 ## Validate chart changes
 

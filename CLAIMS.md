@@ -87,7 +87,7 @@ This document records material product claims and their verification status. It 
 | Claim | Status | Evidence |
 |-------|--------|----------|
 | Single-machine baseline performance | ✅ VERIFIED | `scripts/detection_benchmark.py`, `docs/reliability.md` |
-| Paced assessment soak (20 jobs/s, 1h) | ✅ VERIFIED | CI `soak-paced-assessment` run [47469285362](https://github.com/your-org/your-repo/actions/runs/47469285362): 67,118 jobs, 18.65 jobs/s, p95 1,496.7 ms, 0 failed, 0 timed out; artifact `soak-paced-results` copied to `docs/benchmarks/soak-1h-2026-12-05.txt`. |
+| Paced assessment soak (20 jobs/s, 1h) | ✅ VERIFIED | CI `soak-paced-assessment` run [47469285362](https://github.com/hacker-194/IshAstra/actions/runs/47469285362): 67,118 jobs, 18.65 jobs/s, p95 1,496.7 ms, 0 failed, 0 timed out; artifact `soak-paced-results` copied to `docs/benchmarks/soak-1h-2026-12-05.txt`. |
 | Soak test (100 VU, 1h) | ⚠️ PARTIAL | `scripts/locustfile.py` and CI job `benchmark-soak` exist but have not run. |
 | Benchmark regression detection (15% threshold) | ⚠️ PARTIAL | `scripts/benchmark_regression.py` created, CI job `benchmark-regression` added but no baseline artifact exists yet. |
 | Multi-node / horizontal scaling | ❌ UNVERIFIED | No multi-node tests. `k8s-jobs` is experimental. Worker lease is single-writer. |

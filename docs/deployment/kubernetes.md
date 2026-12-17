@@ -21,5 +21,5 @@ See [multi-node high availability](../operations/multi-node-ha.md) for the
 topology and the verification steps.
 
 For the supported single-host baseline, use the
-[single-host Compose runbook](https://github.com/your-org/your-repo/blob/main/deploy/single-host/README.md). For chart
+[single-host Compose runbook](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md). For chart
 syntax checks only, see the [Helm chart guide](helm.md).

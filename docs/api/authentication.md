@@ -104,5 +104,5 @@ Auth routes: `/auth/status`, `/auth/logout`, `/auth/oidc/{login,callback,logout}
   key scopes instead.
 - mTLS between application components.
 
-See [`SECURITY.md`](https://github.com/your-org/your-repo/blob/main/SECURITY.md)
+See [`SECURITY.md`](https://github.com/hacker-194/IshAstra/blob/main/SECURITY.md)
 for the supported security posture.

@@ -24,7 +24,6 @@
 - [ ] Helm Chart (`deploy/helm/ishastra/`)
 - [ ] Documentation (`docs/`)
 - [ ] Tests (`tests/`)
-- [ ] Landing/Frontend (`landing/`)
 - [ ] Kubernetes/Deployment (`deploy/`)
 - [ ] Other: _____
 

@@ -5,10 +5,10 @@ permissions:
 
 on:
   push:
-    branches: [main, master, release/*]
+    branches: [main, "release/*"]
     tags: ['v*']
   pull_request:
-    branches: [main, master]
+    branches: [main]
   schedule:
 
     - cron: '0 3 * * 1'

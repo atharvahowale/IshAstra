@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Legal pages for launch.** `docs/legal/terms.md` and `docs/legal/privacy.md` are linked from the README and documentation site.
 - **App-tier failover is tested against PostgreSQL.**
   `tests/integration/test_failover.py` verifies that a scheduler standby takes
   the leader lease after the leader stops renewing, and that a job held by a
@@ -31,6 +32,8 @@
 
 ### Fixed
 
+- **The `compose-e2e-scan` CI job is valid YAML again.** Its embedded Python block was unindented, which stopped the whole `ci.yml` workflow from parsing. It now uses an indented heredoc, and the workflow triggers target `main` only.
+- **Queue modules are ruff-formatted** (`pg_queue.py`, `sqlite_queue.py`).
 - **A standby scheduler now takes over instead of waiting forever.** Leader
   election previously ran only at startup; a follower never retried and a
   leader that lost its lease stopped renewing permanently. One loop now
@@ -231,9 +234,8 @@
 
 ### Removed
 
-- The AI analyst provider and all `ISHASTRA_AI_*` environment variables.
-  Triage returns the same payload shape with `ai_enriched` always `false` and
-  no outbound model call.
+- The external triage provider integration and its environment variables.
+  Triage returns the same payload shape with no outbound call.
 
 ### Fixed
 
@@ -294,8 +296,6 @@
   aiosqlite thread that kept the API and test processes alive.
 - Assessment pagination honors the requested page offset and reports `has_next`
   from the total count.
-- AI triage bounds long model output before schema validation and caps provider
-  responses at 32 KiB.
 
 ### Changed
 

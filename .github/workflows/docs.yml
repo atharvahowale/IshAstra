@@ -1,8 +1,7 @@
 name: Docs
 
 on:
-  # The github-pages environment only permits the default branch (main); a
-  # master push fails the deploy job with an environment-protection error.
+  # The github-pages environment only permits the default branch (main).
   push:
     branches: [main]
     paths:

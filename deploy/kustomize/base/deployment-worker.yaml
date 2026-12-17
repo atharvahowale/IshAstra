@@ -34,7 +34,7 @@ spec:
       serviceAccountName: ishastra
       containers:
         - name: worker
-          image: your-registry.io/your-org/ishastra:4.0.0
+          image: ghcr.io/hacker-194/ishastra:4.0.0
           imagePullPolicy: IfNotPresent
           command:
             - python

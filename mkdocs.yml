@@ -1,9 +1,9 @@
 site_name: IshAstra Documentation
 site_description: Authorization-first security assessment platform
-site_url: https://your-org.github.io/your-repo/
+site_url: https://hacker-194.github.io/IshAstra/
 site_author: IshAstra Contributors
-repo_url: https://github.com/your-org/your-repo
-repo_name: your-org/your-repo
+repo_url: https://github.com/hacker-194/IshAstra
+repo_name: hacker-194/IshAstra
 edit_uri: edit/main/docs/
 copyright: Copyright &copy; 2024–2026 IshAstra Contributors — Apache-2.0
 
@@ -171,11 +171,14 @@ nav:
       - Releasing: contributing/releasing.md
   - License: license.md
   - License and cost: pricing.md
+  - Legal:
+      - Terms of Service: legal/terms.md
+      - Privacy Policy: legal/privacy.md
 
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/your-org/your-repo
+      link: https://github.com/hacker-194/IshAstra
   version:
     provider: mike
 

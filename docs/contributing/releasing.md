@@ -34,7 +34,7 @@ Pushing a version tag starts `.github/workflows/release.yml`. The workflow:
 9. Publishes the wheel and sdist to PyPI through trusted publishing.
 
 PyPI publishing needs a one-time trusted publisher setup at PyPI for repository
-`your-org/your-repo`, workflow `release.yml`, and environment `pypi`.
+`hacker-194/IshAstra`, workflow `release.yml`, and environment `pypi`.
 
 ## Creating a release
 

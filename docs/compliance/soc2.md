@@ -25,5 +25,5 @@ untrusted-customer SaaS isolation boundary.
 
 For product limitations and evidence generation, see the
 [compliance overview](overview.md),
-[CLAIMS.md](https://github.com/your-org/your-repo/blob/main/CLAIMS.md), and
+[CLAIMS.md](https://github.com/hacker-194/IshAstra/blob/main/CLAIMS.md), and
 [production deployment guide](../quickstart/production.md).

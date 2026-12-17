@@ -4,7 +4,7 @@ Active maintainers with merge and release authority.
 
 | Name | GitHub | Areas | Since |
 |------|--------|-------|-------|
-| Your Name | @your-github-handle | All (founder) | 2024 |
+| Anjal | @hacker-194 | All (founder) | 2024 |
 
 ---
 

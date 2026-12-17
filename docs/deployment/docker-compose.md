@@ -17,7 +17,7 @@ local development, integration checks, and observability experiments.
 ## Single-host PostgreSQL deployment
 
 For the repository's supported single-host PostgreSQL baseline, use
-[single-host runbook](https://github.com/your-org/your-repo/blob/main/deploy/single-host/README.md). That stack has a
+[single-host runbook](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md). That stack has a
 separate migration service, a least-privilege runtime database role, signed
 scope/JWKS mounts, the API's PostgreSQL queue consumers, internal Redis for
 shared rate limiting, the gateway, and Caddy TLS termination. Redis is not the

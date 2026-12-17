@@ -5,7 +5,7 @@
 ## Quick start
 
 ```bash
-git clone https://github.com/your-org/your-repo.git
+git clone https://github.com/hacker-194/IshAstra.git
 cd IshAstra
 python3 -m venv .venv && . .venv/bin/activate
 pip install -c constraints.txt -e .
@@ -47,7 +47,7 @@ flowchart LR
     G -.-> P["IshAstra Proof<br/>audit chain"]
 ```
 
-- **Database:** SQLite is available for local use and supervised single-process pilots. The supported production baseline is the [single-host PostgreSQL deployment runbook](https://github.com/your-org/your-repo/blob/main/deploy/single-host/README.md); it does not provide HA or automatic failover.
+- **Database:** SQLite is available for local use and supervised single-process pilots. The supported production baseline is the [single-host PostgreSQL deployment runbook](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md); it does not provide HA or automatic failover.
 - **Queue:** in-process is the default (a restart loses queued jobs). Redis Streams is the durable option for multiple workers.
 - **Formal verification:** 6 TLA+ invariants across 21,458,641 states.
 
@@ -77,10 +77,11 @@ flowchart LR
 
 ## Project status
 
-IshAstra is suitable for supervised use with explicit operational limits. The authorization core is model-checked and tests/security scans run in CI, but those checks are not a production security certification. Review [Production deployment](quickstart/production.md), [known limitations](operations/limitations.md), and the [threat model](https://github.com/your-org/your-repo/blob/main/SECURITY.md) before relying on it for critical work.
+IshAstra is suitable for supervised use with explicit operational limits. The authorization core is model-checked and tests/security scans run in CI, but those checks are not a production security certification. Review [Production deployment](quickstart/production.md), [known limitations](operations/limitations.md), and the [threat model](https://github.com/hacker-194/IshAstra/blob/main/SECURITY.md) before relying on it for critical work.
 
 ## Community and license
 
-- Questions and ideas: [GitHub Discussions](https://github.com/your-org/your-repo/discussions)
-- Bugs and feature requests: [GitHub Issues](https://github.com/your-org/your-repo/issues)
+- Questions and ideas: [GitHub Discussions](https://github.com/hacker-194/IshAstra/discussions)
+- Bugs and feature requests: [GitHub Issues](https://github.com/hacker-194/IshAstra/issues)
 - License: [Apache-2.0](license.md)
+- Legal: [Terms of Service](legal/terms.md) and [Privacy Policy](legal/privacy.md)

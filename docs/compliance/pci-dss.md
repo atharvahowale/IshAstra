@@ -25,5 +25,5 @@ isolated in per-assessment containers. These boundaries must be considered in
 any system-scope or risk analysis.
 
 See the [compliance overview](overview.md),
-[security policy](https://github.com/your-org/your-repo/blob/main/SECURITY.md),
+[security policy](https://github.com/hacker-194/IshAstra/blob/main/SECURITY.md),
 and [production deployment guide](../quickstart/production.md).

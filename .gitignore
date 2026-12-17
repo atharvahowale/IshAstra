@@ -10,6 +10,8 @@ venv/
 env/
 .env
 .env.*
+config/scope.json
+scope.json
 .ishastra-demo/
 secrets/
 certs/
@@ -60,7 +62,7 @@ docs/tla/states/
 *.db-wal
 *.db-shm
 
-# Helm dependency charts (vendored - fetched by helm dependency build)
+# Helm dependency charts (vendored; fetched by helm dependency build)
 deploy/helm/ishastra/charts/*.tgz
 
 # Local deployment secrets and generated security artefacts (never commit)
@@ -74,10 +76,6 @@ scope-signing-key.pem
 scope-jwks.json
 examples/keys/
 deploy/monitoring/prometheus-secrets/
-
-# Landing page Node dependencies and test artifacts
-landing/node_modules/
-landing/qa-results/
 
 # Mutation testing artifacts
 mutants/

@@ -1,14 +1,7 @@
-
-
-
-
-
-
 name: Scorecard
 
 on:
-  # Scorecard only supports the default branch (main) for push events; a
-  # master/release push fails with "Only the default branch main is supported".
+  # Scorecard only supports the default branch (main) for push events.
   push:
     branches: [main]
   schedule:

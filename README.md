@@ -8,8 +8,8 @@
 
 <br>
 
-[![License](https://img.shields.io/github/license/your-org/your-repo?style=for-the-badge&color=2563eb)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/your-org/your-repo/ci.yml?style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/your-org/your-repo/actions)
+[![License](https://img.shields.io/github/license/hacker-194/IshAstra?style=for-the-badge&color=2563eb)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/hacker-194/IshAstra/ci.yml?style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/hacker-194/IshAstra/actions)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Kubernetes](https://img.shields.io/badge/kubernetes-1.25%2B-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](https://kubernetes.io)
 
@@ -17,7 +17,7 @@
 [![Ed25519](https://img.shields.io/badge/evidence-Ed25519--signed-0ea5e9?style=flat-square)](#signed-evidence-bundles)
 [![SARIF](https://img.shields.io/badge/reports-SARIF-22c55e?style=flat-square)](#why-ishastra)
 [![Status](https://img.shields.io/badge/status-4.0.0-22c55e?style=flat-square)](docs/quickstart/production.md)
-[![Stars](https://img.shields.io/github/stars/your-org/your-repo?style=flat-square&logo=github&color=eab308)](https://github.com/your-org/your-repo/stargazers)
+[![Stars](https://img.shields.io/github/stars/hacker-194/IshAstra?style=flat-square&logo=github&color=eab308)](https://github.com/hacker-194/IshAstra/stargazers)
 
 <p>
   <a href="#try-it-in-one-command"><b>Quick start</b></a> &nbsp;·&nbsp;
@@ -99,7 +99,7 @@ Most scanners ask *"what can I find?"* IshAstra asks **"am I allowed to touch th
 ## Try it in one command
 
 ```bash
-git clone https://github.com/your-org/your-repo.git
+git clone https://github.com/hacker-194/IshAstra.git
 cd IshAstra
 python3 -m venv .venv && . .venv/bin/activate
 pip install -c constraints.txt -e .
@@ -113,7 +113,7 @@ The demo writes its own Ed25519-signed scope (localhost only), generates an admi
 The bundled GitHub Action runs a scoped assessment and uploads SARIF:
 
 ```yaml
-- uses: your-org/your-repo@main  # pin to a commit SHA in production
+- uses: hacker-194/IshAstra@main  # pin to a commit SHA in production
   with:
     target: https://staging.example.com
     scope-file: scope.json          # signed; the gate refuses anything else
@@ -269,7 +269,7 @@ ishastra bundle --verify evidence.zip --jwks jwks.json
 
 ```bash
 # One-shot bootstrap on Oracle Cloud Always Free
-git clone https://github.com/your-org/your-repo.git
+git clone https://github.com/hacker-194/IshAstra.git
 cd IshAstra
 chmod +x scripts/bootstrap-free.sh
 ./scripts/bootstrap-free.sh
@@ -407,8 +407,8 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for:
 - 🧪 Testing requirements
 - 🔀 PR process
 
-<a href="https://github.com/your-org/your-repo/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=your-org/your-repo" alt="Contributors">
+<a href="https://github.com/hacker-194/IshAstra/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=hacker-194/IshAstra" alt="Contributors">
 </a>
 
 ## Security
@@ -468,12 +468,12 @@ Alert dispositions and release evidence are public:
 
 ## License
 
-Released under the **Apache-2.0** license. See [LICENSE](LICENSE). Use is limited to authorized testing; see [ACCEPTABLE_USE.md](ACCEPTABLE_USE.md). Community support policy: [SUPPORT.md](SUPPORT.md).
+Released under the **Apache-2.0** license. See [LICENSE](LICENSE). Use is limited to authorized testing; see [ACCEPTABLE_USE.md](ACCEPTABLE_USE.md). Community support policy: [SUPPORT.md](SUPPORT.md). Legal pages: [Terms of Service](docs/legal/terms.md) and [Privacy Policy](docs/legal/privacy.md).
 
 ## Community
 
-- 💬 **Questions and ideas:** [GitHub Discussions](https://github.com/your-org/your-repo/discussions)
-- 🐛 **Bugs and requests:** [GitHub Issues](https://github.com/your-org/your-repo/issues)
+- 💬 **Questions and ideas:** [GitHub Discussions](https://github.com/hacker-194/IshAstra/discussions)
+- 🐛 **Bugs and requests:** [GitHub Issues](https://github.com/hacker-194/IshAstra/issues)
 
 <br>
 
@@ -485,6 +485,6 @@ Authorization-first. Audit-ready. Open source under Apache-2.0.
 
 <br>
 
-[Star this repo](https://github.com/your-org/your-repo) &nbsp;·&nbsp; [Report a bug](https://github.com/your-org/your-repo/issues) &nbsp;·&nbsp; [Join the discussion](https://github.com/your-org/your-repo/discussions)
+[Star this repo](https://github.com/hacker-194/IshAstra) &nbsp;·&nbsp; [Report a bug](https://github.com/hacker-194/IshAstra/issues) &nbsp;·&nbsp; [Join the discussion](https://github.com/hacker-194/IshAstra/discussions)
 
 </div>

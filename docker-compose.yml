@@ -377,12 +377,12 @@ networks:
     driver: bridge
     ipam:
       config:
-        - subnet: ${ISHASTRA_NETWORK_SUBNET:-172.28.0.0/16}
+        - subnet: 172.28.0.0/16
   ishastra-worker-net:
     driver: bridge
     ipam:
       config:
-        - subnet: ${ISHASTRA_WORKER_NET_SUBNET:-172.29.0.0/16}
+        - subnet: 172.29.0.0/16
     internal: true
 
 volumes:
