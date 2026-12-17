@@ -120,7 +120,7 @@ jobs:
           kubectl get secret ishastra-redis-secret -n "$ISHASTRA_NAMESPACE" \
             -o 'jsonpath={.data.redis-password}' | grep -q .
       - name: Set up Helm
-        uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4  # v4
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e  # v5.1.0
         with:
           version: v3.14.0
       - name: Deploy to Staging
@@ -242,7 +242,7 @@ jobs:
             -o 'jsonpath={.data.redis-password}' | grep -q .
           kubectl get --raw /apis/external.metrics.k8s.io/v1beta1 >/dev/null
       - name: Set up Helm
-        uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4  # v4
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e  # v5.1.0
         with:
           version: v3.14.0
       - name: Deploy to Production
@@ -318,7 +318,7 @@ jobs:
           method: kubeconfig
           kubeconfig: ${{ secrets.STAGING_KUBECONFIG }}
       - name: Set up Helm
-        uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4  # v4
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e  # v5.1.0
         with:
           version: v3.14.0
       - name: Rollback Staging
@@ -378,7 +378,7 @@ jobs:
           method: kubeconfig
           kubeconfig: ${{ secrets.PRODUCTION_KUBECONFIG }}
       - name: Set up Helm
-        uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4  # v4
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e  # v5.1.0
         with:
           version: v3.14.0
       - name: Rollback Production
