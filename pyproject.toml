@@ -65,7 +65,7 @@ mutation = ["mutmut>=3.7,<4.0"]
 
 benchmark = ["locust>=2.31,<3.0"]
 
-k8s-jobs = ["kubernetes>=30.0,<31.0"]
+k8s-jobs = ["kubernetes>=30.0,<38.0"]
 
 otel = [
     "opentelemetry-api>=1.45.2,<2.0",
