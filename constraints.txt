@@ -44,7 +44,7 @@ fastmcp==2.14.7
 aiohttp==3.10.11
 beautifulsoup4==4.12.3
 selenium==4.34.0
-webdriver-manager==4.0.2
+webdriver-manager==4.1.2
 mitmproxy==12.3.2
 pwntools==4.10.0
 angr==9.2.107
