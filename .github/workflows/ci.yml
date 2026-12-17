@@ -267,7 +267,7 @@ jobs:
 
         run: coverage report --include="src/ishastra/security/authorization/scope.py" --fail-under=65
       - name: Upload coverage
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: coverage-sqlite-${{ matrix.python-version }}
@@ -359,7 +359,7 @@ jobs:
       - name: Run tests
         run: pytest -q
       - name: Upload coverage
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: coverage-postgres-${{ matrix.python-version }}
@@ -658,7 +658,7 @@ jobs:
           /tmp/audit-venv/bin/pip install -q pip-audit
           /tmp/audit-venv/bin/pip-audit --format=json --output=pip-audit-results.json || true
       - name: Upload scan reports
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: security-reports
@@ -754,7 +754,7 @@ jobs:
             --json-file locust-results \
             --only-summary
       - name: Upload soak test results
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: soak-test-results
@@ -813,7 +813,7 @@ jobs:
             --baseline baseline/locust-results.json \
             --threshold 0.15
       - name: Upload updated baseline
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: benchmark-baseline
@@ -902,7 +902,7 @@ jobs:
                       print(f'  - {w}')
           "
       - name: Upload license report
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: license-report
@@ -927,14 +927,14 @@ jobs:
       - name: Scan vulnerabilities with grype
         run: grype dir:. -o json > grype-results.json
       - name: Upload SBOM artifact
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: sbom
           path: sbom.spdx.json
           retention-days: 30
       - name: Upload grype results
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         if: always()
         with:
           name: grype-results
