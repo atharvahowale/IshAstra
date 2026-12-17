@@ -169,11 +169,11 @@ async def sample_job(sample_findings):
 
 
 @pytest_asyncio.fixture
-async def compliance_scheduler(initialized_store, sample_findings):
+async def compliance_scheduler(initialized_store, sample_findings, temp_db):
     """Create a compliance scheduler for testing."""
     audit_chain = AuditChain(persistent=False, hmac_key="test-key")
     monitor = Monitor(audit_chain=audit_chain, webhook_secret="test-secret")
-    settings = Settings()
+    settings = Settings(db_path=temp_db)
 
     scheduler = ComplianceScheduler(
         audit_chain=audit_chain,
@@ -182,7 +182,11 @@ async def compliance_scheduler(initialized_store, sample_findings):
     )
     await scheduler.initialize()
     await scheduler.start()
-    return scheduler
+    try:
+        yield scheduler
+    finally:
+        await scheduler.stop()
+        Path(str(Path(temp_db).with_suffix("")) + "_scheduler.db").unlink(missing_ok=True)
 
 
 class TestCSVExportFormat:
@@ -1135,7 +1139,7 @@ class TestModuleLevelCallbacks:
         with patch("asyncio.get_event_loop") as mock_get_loop:
             mock_loop = MagicMock()
             mock_loop.is_running.return_value = True
-            mock_loop.create_task = MagicMock()
+            mock_loop.create_task = MagicMock(side_effect=lambda coro: coro.close())
             mock_get_loop.return_value = mock_loop
 
             cr_module._run_compliance_report_job("test-tenant", "test-schedule")
@@ -1188,7 +1192,7 @@ class TestModuleLevelCallbacks:
         with patch("asyncio.get_event_loop") as mock_get_loop:
             mock_loop = MagicMock()
             mock_loop.is_running.return_value = True
-            mock_loop.create_task = MagicMock()
+            mock_loop.create_task = MagicMock(side_effect=lambda coro: coro.close())
             mock_get_loop.return_value = mock_loop
 
             cr_module._run_evidence_pack_job()

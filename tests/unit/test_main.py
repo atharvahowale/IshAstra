@@ -44,6 +44,7 @@ class TestMainEntryPoint:
         """Test that executing the module calls cli.main()."""
         import runpy
 
+        sys.modules.pop("ishastra.__main__", None)
         runpy.run_module("ishastra.__main__", run_name="__main__")
 
         mock_cli_main.assert_called_once_with()
@@ -57,6 +58,7 @@ class TestMainModuleIntegration:
         """Test that 'python -m ishastra' calls cli.main()."""
         import runpy
 
+        sys.modules.pop("ishastra.__main__", None)
         runpy.run_module("ishastra.__main__", run_name="__main__")
 
         mock_cli_main.assert_called_once()

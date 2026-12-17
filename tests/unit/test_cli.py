@@ -9,7 +9,7 @@ import tempfile
 from argparse import Namespace
 from datetime import datetime
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -738,8 +738,7 @@ class TestMain:
 class TestRunAssessSubmit:
     """Test _run_assess_submit function."""
 
-    @pytest.mark.asyncio
-    async def test_run_assess_submit_basic(self, tmp_path, scope_file):
+    def test_run_assess_submit_basic(self, tmp_path, scope_file):
         """Test basic assess submit command."""
         args = MagicMock()
         args.target = "https://example.com/"
@@ -775,7 +774,7 @@ class TestRunAssessSubmit:
             patch("ishastra.cli.get_settings") as mock_settings,
             patch("ishastra.cli._configure_logging"),
             patch("ishastra.cli.scope_module.load") as mock_scope_load,
-            patch("asyncio.run") as mock_asyncio_run,
+            patch("ishastra.core.queue.get_assessment_queue") as mock_get_queue,
         ):
             mock_settings.return_value = Settings(
                 db_path=":memory:",
@@ -790,19 +789,22 @@ class TestRunAssessSubmit:
             mock_job.id = "test-job-123"
             mock_prepare.return_value = mock_job
 
-            mock_asyncio_run.return_value = None
+            mock_queue = MagicMock()
+            mock_queue.start = AsyncMock()
+            mock_queue.submit = AsyncMock()
+            mock_get_queue.return_value = mock_queue
 
             result = _run_assess_submit(args)
             assert result == 0
             mock_prepare.assert_called_once()
-            mock_asyncio_run.assert_called_once()
+            mock_queue.start.assert_awaited_once()
+            mock_queue.submit.assert_awaited_once()
 
 
 class TestRunAssessStatus:
     """Test _run_assess_status function."""
 
-    @pytest.mark.asyncio
-    async def test_run_assess_status_found(self, tmp_path):
+    def test_run_assess_status_found(self, tmp_path):
         """Test assess status with existing job."""
         args = MagicMock()
         args.job_id = "test-job-123"
@@ -811,8 +813,10 @@ class TestRunAssessStatus:
         with (
             patch("ishastra.cli.get_settings") as mock_settings,
             patch("ishastra.cli._configure_logging"),
-            patch("ishastra.cli.store.configure"),
-            patch("asyncio.run") as mock_asyncio_run,
+            patch("ishastra.core.store.configure"),
+            patch("ishastra.core.store.get_database", new_callable=AsyncMock),
+            patch("ishastra.core.store.get_job", new_callable=AsyncMock) as mock_get_job,
+            patch("ishastra.core.store.close_database", new_callable=AsyncMock),
         ):
             mock_settings.return_value = Settings(
                 db_path=":memory:",
@@ -832,14 +836,13 @@ class TestRunAssessStatus:
                 "coverage": {"total": 3, "ok": 3},
                 "findings": [],
             }
-            mock_asyncio_run.return_value = mock_job
+            mock_get_job.return_value = mock_job
 
             result = _run_assess_status(args)
             assert result == 0
-            mock_asyncio_run.assert_called_once()
+            mock_get_job.assert_awaited_once()
 
-    @pytest.mark.asyncio
-    async def test_run_assess_status_not_found(self, tmp_path):
+    def test_run_assess_status_not_found(self, tmp_path):
         """Test assess status with non-existent job."""
         args = MagicMock()
         args.job_id = "nonexistent-job"
@@ -848,8 +851,10 @@ class TestRunAssessStatus:
         with (
             patch("ishastra.cli.get_settings") as mock_settings,
             patch("ishastra.cli._configure_logging"),
-            patch("ishastra.cli.store.configure"),
-            patch("asyncio.run") as mock_asyncio_run,
+            patch("ishastra.core.store.configure"),
+            patch("ishastra.core.store.get_database", new_callable=AsyncMock),
+            patch("ishastra.core.store.get_job", new_callable=AsyncMock, return_value=None) as mock_get_job,
+            patch("ishastra.core.store.close_database", new_callable=AsyncMock),
         ):
             mock_settings.return_value = Settings(
                 db_path=":memory:",
@@ -857,18 +862,15 @@ class TestRunAssessStatus:
                 audit_hmac_key="dGVzdC1hdWQtaG1hYy1rZXktMzJieXRlcw==",
             )
 
-            mock_asyncio_run.return_value = None
-
             result = _run_assess_status(args)
             assert result == 3
-            mock_asyncio_run.assert_called_once()
+            mock_get_job.assert_awaited_once()
 
 
 class TestRunAssessList:
     """Test _run_assess_list function."""
 
-    @pytest.mark.asyncio
-    async def test_run_assess_list_basic(self, tmp_path):
+    def test_run_assess_list_basic(self, tmp_path):
         """Test assess list command."""
         args = MagicMock()
         args.tenant = "test-tenant"
@@ -878,8 +880,10 @@ class TestRunAssessList:
         with (
             patch("ishastra.cli.get_settings") as mock_settings,
             patch("ishastra.cli._configure_logging"),
-            patch("ishastra.cli.store.configure"),
-            patch("asyncio.run") as mock_asyncio_run,
+            patch("ishastra.core.store.configure"),
+            patch("ishastra.core.store.get_database", new_callable=AsyncMock),
+            patch("ishastra.core.store.list_jobs", new_callable=AsyncMock) as mock_list_jobs,
+            patch("ishastra.core.store.close_database", new_callable=AsyncMock),
         ):
             mock_settings.return_value = Settings(
                 db_path=":memory:",
@@ -903,14 +907,13 @@ class TestRunAssessList:
                     "verdict": "in progress",
                 },
             ]
-            mock_asyncio_run.return_value = mock_jobs
+            mock_list_jobs.return_value = mock_jobs
 
             result = _run_assess_list(args)
             assert result == 0
-            mock_asyncio_run.assert_called_once()
+            mock_list_jobs.assert_awaited_once()
 
-    @pytest.mark.asyncio
-    async def test_run_assess_list_empty(self, tmp_path):
+    def test_run_assess_list_empty(self, tmp_path):
         """Test assess list with no jobs."""
         args = MagicMock()
         args.tenant = "test-tenant"
@@ -920,8 +923,10 @@ class TestRunAssessList:
         with (
             patch("ishastra.cli.get_settings") as mock_settings,
             patch("ishastra.cli._configure_logging"),
-            patch("ishastra.cli.store.configure"),
-            patch("asyncio.run") as mock_asyncio_run,
+            patch("ishastra.core.store.configure"),
+            patch("ishastra.core.store.get_database", new_callable=AsyncMock),
+            patch("ishastra.core.store.list_jobs", new_callable=AsyncMock, return_value=[]) as mock_list_jobs,
+            patch("ishastra.core.store.close_database", new_callable=AsyncMock),
         ):
             mock_settings.return_value = Settings(
                 db_path=":memory:",
@@ -929,11 +934,9 @@ class TestRunAssessList:
                 audit_hmac_key="dGVzdC1hdWQtaG1hYy1rZXktMzJieXRlcw==",
             )
 
-            mock_asyncio_run.return_value = []
-
             result = _run_assess_list(args)
             assert result == 0
-            mock_asyncio_run.assert_called_once()
+            mock_list_jobs.assert_awaited_once()
 
 
 def test_require_disk_space_rejects_when_insufficient(tmp_path):
@@ -990,7 +993,7 @@ def test_migrate_applies_organization_schema(tmp_path, monkeypatch):
     reset_settings()
     try:
         assert _run_migrate(Namespace()) == 0
-        with sqlite3.connect(database_path) as connection:
+        with contextlib.closing(sqlite3.connect(database_path)) as connection:
             tables = {
                 row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
             }

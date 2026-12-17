@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import time
 from unittest.mock import patch
 
@@ -68,7 +69,7 @@ class TestRetentionWorker:
         """Test worker loop calls prune."""
         mock_prune_async.return_value = (5, 3)
         mock_store.vacuum = lambda: None
-        mock_store._run_async = lambda x: x
+        mock_store._run_async = lambda coro: asyncio.run(coro)
 
         worker = RetentionWorker(days=1)
         worker.start()

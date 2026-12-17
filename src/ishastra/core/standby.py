@@ -70,25 +70,26 @@ def _verify_sqlite_backup(backup_path: Path) -> dict[str, Any]:
 
     try:
         conn = sqlite3.connect(f"file:{backup_path}?mode=ro", uri=True)
-        conn.row_factory = sqlite3.Row
-        cursor = conn.cursor()
+        try:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
 
-        cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
-        existing = {row[0] for row in cursor.fetchall()}
-        missing = REQUIRED_TABLES - existing
-        if missing:
-            raise StandbyError(f"backup missing required tables: {sorted(missing)}")
+            cursor.execute("SELECT name FROM sqlite_master WHERE type='table'")
+            existing = {row[0] for row in cursor.fetchall()}
+            missing = REQUIRED_TABLES - existing
+            if missing:
+                raise StandbyError(f"backup missing required tables: {sorted(missing)}")
 
-        cursor.execute("SELECT COUNT(*) FROM audit_chain")
-        chain_count = cursor.fetchone()[0]
-        if chain_count == 0:
-            raise StandbyError("backup has empty audit_chain")
+            cursor.execute("SELECT COUNT(*) FROM audit_chain")
+            chain_count = cursor.fetchone()[0]
+            if chain_count == 0:
+                raise StandbyError("backup has empty audit_chain")
 
-        cursor.execute("PRAGMA user_version")
-        row = cursor.fetchone()
-        schema_version = int(row[0]) if row else 0
-
-        conn.close()
+            cursor.execute("PRAGMA user_version")
+            row = cursor.fetchone()
+            schema_version = int(row[0]) if row else 0
+        finally:
+            conn.close()
     except sqlite3.Error as exc:
         raise StandbyError(f"backup is not a valid SQLite database: {exc}") from exc
 

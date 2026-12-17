@@ -11,9 +11,9 @@ from ishastra.core import invitations
 
 def test_token_roundtrip_normalises_email_and_carries_claims():
     token = invitations.create_invite_token(
-        org_id="org_1", email="Analyst@Example.COM", role="org_member", secret="s3cret"
+        org_id="org_1", email="Analyst@Example.COM", role="org_member", secret="s" * 32
     )
-    claims = invitations.verify_invite_token(token, "s3cret")
+    claims = invitations.verify_invite_token(token, "s" * 32)
     assert claims["org_id"] == "org_1"
     assert claims["email"] == "analyst@example.com"
     assert claims["role"] == "org_member"
@@ -22,25 +22,25 @@ def test_token_roundtrip_normalises_email_and_carries_claims():
 
 def test_token_carries_team_when_given():
     token = invitations.create_invite_token(
-        org_id="org_1", email="a@example.com", role="org_member", secret="s3cret", team_id="team_9"
+        org_id="org_1", email="a@example.com", role="org_member", secret="s" * 32, team_id="team_9"
     )
-    assert invitations.verify_invite_token(token, "s3cret")["team_id"] == "team_9"
+    assert invitations.verify_invite_token(token, "s" * 32)["team_id"] == "team_9"
 
 
 def test_expired_token_is_rejected():
     token = invitations.create_invite_token(
-        org_id="org_1", email="a@example.com", role="org_member", secret="s3cret", ttl=-1
+        org_id="org_1", email="a@example.com", role="org_member", secret="s" * 32, ttl=-1
     )
     with pytest.raises(ValueError, match="invalid or expired"):
-        invitations.verify_invite_token(token, "s3cret")
+        invitations.verify_invite_token(token, "s" * 32)
 
 
 def test_forged_token_is_rejected():
     token = invitations.create_invite_token(
-        org_id="org_1", email="a@example.com", role="org_member", secret="s3cret"
+        org_id="org_1", email="a@example.com", role="org_member", secret="s" * 32
     )
     with pytest.raises(ValueError):
-        invitations.verify_invite_token(token, "other-secret")
+        invitations.verify_invite_token(token, "o" * 32)
 
 
 def test_missing_signing_key_is_refused():

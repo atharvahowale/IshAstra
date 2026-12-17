@@ -563,6 +563,9 @@ class TestTCPScannerPlugin:
             if proc.poll() is None:
                 proc.terminate()
                 proc.wait(timeout=2)
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream is not None:
+                    stream.close()
 
     def test_tcp_scanner_plugin_handshake(self):
         """Test TCP scanner plugin handshake works."""
@@ -610,6 +613,9 @@ class TestTCPScannerPlugin:
             if proc.poll() is None:
                 proc.terminate()
                 proc.wait(timeout=2)
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream is not None:
+                    stream.close()
 
     def test_tcp_scanner_plugin_assess(self):
         """Test TCP scanner plugin assess method."""
@@ -671,6 +677,9 @@ class TestTCPScannerPlugin:
             if proc.poll() is None:
                 proc.terminate()
                 proc.wait(timeout=2)
+            for stream in (proc.stdin, proc.stdout, proc.stderr):
+                if stream is not None:
+                    stream.close()
 
 
 class TestPluginRunnerCleanup:

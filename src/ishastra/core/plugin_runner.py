@@ -6,10 +6,12 @@ Provides timeout, resource limits, and cleanup guarantees.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import os
 import subprocess
+import sys
 import threading
 import time
 from dataclasses import dataclass
@@ -157,7 +159,11 @@ class PluginProcess:
         self._stderr_thread.start()
 
         # Handshake
-        self._handshake()
+        try:
+            self._handshake()
+        except Exception:
+            self.close()
+            raise
 
     def _handshake(self) -> None:
         """Perform protocol handshake with plugin."""
@@ -262,32 +268,43 @@ class PluginProcess:
         self._closed = True
 
         if self.process:
+            process = self.process
             # Try graceful shutdown first
-            if self.process.stdin:
+            if process.stdin:
                 try:
-                    self.process.stdin.write('{"method":"shutdown","params":{},"id":0}\n')
-                    self.process.stdin.flush()
+                    process.stdin.write('{"method":"shutdown","params":{},"id":0}\n')
+                    process.stdin.flush()
                 except (BrokenPipeError, OSError):
                     pass
 
             # Wait briefly for graceful exit
             try:
-                self.process.wait(timeout=2.0)
+                process.wait(timeout=2.0)
             except subprocess.TimeoutExpired:
                 # Force kill
                 try:
-                    self.process.terminate()
-                    self.process.wait(timeout=1.0)
+                    process.terminate()
+                    process.wait(timeout=1.0)
                 except subprocess.TimeoutExpired:
                     try:
-                        self.process.kill()
-                        self.process.wait(timeout=1.0)
+                        process.kill()
+                        process.wait(timeout=1.0)
                     except Exception:
                         pass
                 except Exception:
                     pass
             except Exception:
                 pass
+
+            for thread in (self._stdout_thread, self._stderr_thread):
+                if thread is not None and thread.is_alive():
+                    with contextlib.suppress(Exception):
+                        thread.join(timeout=2.0)
+
+            for stream in (process.stdin, process.stdout, process.stderr):
+                if stream is not None:
+                    with contextlib.suppress(Exception):
+                        stream.close()
 
             self.process = None
 
@@ -526,4 +543,8 @@ class AdapterPlugin(Adapter):
             self._runner = None
 
     def __del__(self):
-        self.close()
+        # Closing pipes during interpreter finalization can abort Python.
+        if sys.is_finalizing():
+            return
+        with contextlib.suppress(Exception):
+            self.close()

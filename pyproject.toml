@@ -130,6 +130,8 @@ addopts = [
 filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore::PendingDeprecationWarning",
+    # Third-party: starlette warns until fastapi.testclient switches to httpx2.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated.*:starlette.exceptions.StarletteDeprecationWarning",
 ]
 markers = [
     "unit: marks tests as unit tests",

@@ -1130,7 +1130,7 @@ class TestCancelAssessment:
             patch("ishastra.api.routers.assessments._get_assessment_worker") as mock_get_worker,
             patch("ishastra.api.routers.assessments.audit_async", new_callable=AsyncMock),
         ):
-            mock_worker = AsyncMock()
+            mock_worker = MagicMock()
             mock_worker.cancel.return_value = True
             mock_get_worker.return_value = mock_worker
             result = await assessments.cancel_assessment("job_abc123", mock_tenant)
@@ -1655,7 +1655,8 @@ class TestRecordJob:
             with patch("concurrent.futures.ThreadPoolExecutor") as mock_executor:
                 mock_future = MagicMock()
                 mock_future.result.return_value = {"id": "job_1"}
-                mock_executor.return_value.__enter__.return_value.submit.return_value = mock_future
+                mock_submit = mock_executor.return_value.__enter__.return_value.submit
+                mock_submit.side_effect = lambda _fn, coro: (coro.close(), mock_future)[1]
 
                 result = assessments.record_job_sync(mock_job, mock_tenant)
 
@@ -1669,7 +1670,7 @@ class TestRecordJob:
         with patch("asyncio.get_event_loop") as mock_get_loop:
             mock_loop = MagicMock()
             mock_loop.is_running.return_value = False
-            mock_loop.run_until_complete.return_value = {"id": "job_1"}
+            mock_loop.run_until_complete.side_effect = lambda coro: (coro.close(), {"id": "job_1"})[1]
             mock_get_loop.return_value = mock_loop
 
             result = assessments.record_job_sync(mock_job, mock_tenant)
@@ -1684,7 +1685,7 @@ class TestRecordJob:
 
         with (
             patch("asyncio.get_event_loop", side_effect=RuntimeError("no loop")),
-            patch("asyncio.run", return_value={"id": "job_1"}) as mock_run,
+            patch("asyncio.run", side_effect=lambda coro: (coro.close(), {"id": "job_1"})[1]) as mock_run,
         ):
             result = assessments.record_job_sync(mock_job, mock_tenant)
 
