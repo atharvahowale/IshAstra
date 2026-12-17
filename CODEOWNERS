@@ -1,0 +1,53 @@
+# CODEOWNERS — who must review what.
+# Review is required because CI can prove a change compiles and passes tests;
+# it cannot prove the change did not widen the authorization boundary.
+
+# Default: everything needs a maintainer review.
+* @your-github-handle
+
+# The authorization core is the product's moat and is TLA+-verified. Changes
+# here can silently widen what the platform is willing to connect to, so they
+# never ship on a green test run alone.
+/src/ishastra/security/authorization/scope.py @your-github-handle
+/src/ishastra/core/scope_signing.py @your-github-handle
+/src/ishastra/core/scope_breakglass.py @your-github-handle
+/src/ishastra/core/authz.py @your-github-handle
+/docs/tla/ @your-github-handle
+
+# Additional security-critical modules
+/src/ishastra/security/egress/gateway.py @your-github-handle
+/src/ishastra/security/capabilities/ @your-github-handle
+
+# API and core business logic
+/src/ishastra/api/ @your-github-handle
+/src/ishastra/core/ @your-github-handle
+/src/ishastra/execution/ @your-github-handle
+/src/ishastra/data/ @your-github-handle
+/src/ishastra/compliance/ @your-github-handle
+/src/ishastra/integrations/ @your-github-handle
+/src/ishastra/lab/ @your-github-handle
+/src/ishastra/operator/ @your-github-handle
+/src/ishastra/plugins/ @your-github-handle
+/src/ishastra/security/ @your-github-handle
+
+# Kubernetes and deployment infrastructure
+/deploy/helm/ishastra/ @your-github-handle
+/deploy/kustomize/ @your-github-handle
+/deploy/monitoring/ @your-github-handle
+/deploy/nginx/ @your-github-handle
+/deploy/postgres/ @your-github-handle
+/deploy/firewall/ @your-github-handle
+
+# Frontend / landing page
+/landing/ @your-github-handle
+
+# Documentation
+/docs/ @your-github-handle
+
+# Supply chain and release plumbing.
+/.github/ @your-github-handle
+/Dockerfile @your-github-handle
+/SECURITY.md @your-github-handle
+
+# Tests
+/tests/ @your-github-handle

@@ -1,0 +1,26 @@
+# CI-only overlay for `docker compose -f compose.yaml -f compose.ci.yaml`.
+#
+# It uses a test scope and isolates gateway egress. Never use this file for a
+# real deployment.
+#
+# Readiness is checked through Caddy on 127.0.0.1:80 (SITE_ADDRESS=:80 in CI),
+# not by publishing the API port: every network the API joins is internal, so a
+# published port would not bind, and attaching it to an external network would
+# give the API direct egress and defeat the egress-gateway design.
+services:
+  ishastra:
+    environment:
+      ISHASTRA_SCOPE_FILE: /etc/ishastra/scope.json
+    volumes:
+      - ishastra_data:/var/lib/ishastra
+
+  gateway:
+    environment:
+      ISHASTRA_SCOPE_FILE: /etc/ishastra/scope.json
+    volumes:
+      - ishastra_data:/var/lib/ishastra
+      - gateway_keys:/etc/ishastra/keys:ro
+
+networks:
+  gateway_egress:
+    internal: true

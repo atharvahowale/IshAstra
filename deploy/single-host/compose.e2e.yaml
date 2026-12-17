@@ -1,0 +1,25 @@
+# E2E test overlay: adds a test target and enables egress for scan verification.
+# Use: docker compose -f compose.yaml -f compose.e2e.yaml up -d
+services:
+  # Simple HTTP test target for end-to-end scan verification
+  test-target:
+    image: python:3.12-alpine
+    command: ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0"]
+    restart: "no"
+    networks:
+      - worker_gateway
+    expose:
+      - "8080"
+
+  # Override gateway to use non-internal egress network for test target access
+  gateway:
+    networks:
+      - data
+      - worker_gateway
+      - gateway_egress
+    environment:
+      ISHASTRA_GATEWAY_ALLOW_PRIVATE_IPS: "true"
+
+networks:
+  gateway_egress:
+    internal: false
