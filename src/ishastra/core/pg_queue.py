@@ -199,7 +199,9 @@ class PostgresAssessmentQueue:
         async with db.transaction() as conn:
             row = await conn.fetchrow(
                 """
-                INSERT INTO """ + QUEUE_TABLE + """
+                INSERT INTO """
+                + QUEUE_TABLE
+                + """
                     (job_id, tenant_id, target, profile, actor, policy, policy_id,
                      state, created_at, max_attempts, idempotency_key)
                 VALUES ($1, $2, $3, $4, $5, $6, $7, 'queued', $8, $9, $10)
@@ -252,7 +254,9 @@ class PostgresAssessmentQueue:
         async with db.transaction() as conn:
             queued = await conn.fetchrow(
                 """
-                UPDATE """ + QUEUE_TABLE + """
+                UPDATE """
+                + QUEUE_TABLE
+                + """
                 SET state = 'cancelled', cancel_requested = TRUE, finished_at = $2
                 WHERE job_id = $1 AND state = 'queued'
                 RETURNING job_id
@@ -262,7 +266,9 @@ class PostgresAssessmentQueue:
             )
             running = await conn.fetchrow(
                 """
-                UPDATE """ + QUEUE_TABLE + """
+                UPDATE """
+                + QUEUE_TABLE
+                + """
                 SET cancel_requested = TRUE
                 WHERE job_id = $1 AND state = 'running'
                 RETURNING job_id
@@ -282,7 +288,9 @@ class PostgresAssessmentQueue:
         async with db.transaction() as conn:
             rows = await conn.fetch(
                 """
-                UPDATE """ + QUEUE_TABLE + """
+                UPDATE """
+                + QUEUE_TABLE
+                + """
                 SET state = 'cancelled', cancel_requested = TRUE, finished_at = $2
                 WHERE policy_id = $1 AND state = 'queued'
                 RETURNING job_id
@@ -292,7 +300,9 @@ class PostgresAssessmentQueue:
             )
             running = await conn.fetch(
                 """
-                UPDATE """ + QUEUE_TABLE + """
+                UPDATE """
+                + QUEUE_TABLE
+                + """
                 SET cancel_requested = TRUE
                 WHERE policy_id = $1 AND state = 'running'
                 RETURNING job_id
@@ -323,7 +333,9 @@ class PostgresAssessmentQueue:
             SET state = 'orphaned', finished_at = $1,
                 error = CASE WHEN q.retries >= q.max_attempts
                              THEN 'retries_exhausted' ELSE 'worker lost' END
-            FROM """ + QUEUE_TABLE + """ q
+            FROM """
+            + QUEUE_TABLE
+            + """ q
             WHERE q.state = 'running'
               AND q.claimed_at IS NOT NULL
               AND q.visibility_timeout IS NOT NULL
@@ -336,7 +348,9 @@ class PostgresAssessmentQueue:
         )
         await conn.execute(
             """
-            UPDATE """ + QUEUE_TABLE + """
+            UPDATE """
+            + QUEUE_TABLE
+            + """
             SET state = CASE WHEN retries >= max_attempts THEN 'failed' ELSE 'queued' END,
                 error = CASE WHEN retries >= max_attempts
                              THEN 'retries_exhausted'
@@ -370,13 +384,17 @@ class PostgresAssessmentQueue:
                     row = await conn.fetchrow(
                         """
                         WITH next AS (
-                            SELECT job_id FROM """ + QUEUE_TABLE + """
+                            SELECT job_id FROM """
+                        + QUEUE_TABLE
+                        + """
                             WHERE state = 'queued'
                             ORDER BY created_at
                             LIMIT 1
                             FOR UPDATE SKIP LOCKED
                         )
-                        UPDATE """ + QUEUE_TABLE + """ q
+                        UPDATE """
+                        + QUEUE_TABLE
+                        + """ q
                         SET state = 'running',
                             claimed_at = $1,
                             claimed_by = $2,

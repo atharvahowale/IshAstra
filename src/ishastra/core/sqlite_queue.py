@@ -321,7 +321,9 @@ class SQLiteAssessmentQueue:
         with self._get_conn() as conn:
             conn.execute(
                 """
-                UPDATE """ + QUEUE_TABLE + """
+                UPDATE """
+                + QUEUE_TABLE
+                + """
                 SET state = 'queued', claimed_by = NULL, claimed_at = NULL, visibility_timeout = NULL
                 WHERE state = 'running'
                 AND claimed_at IS NOT NULL
@@ -333,10 +335,14 @@ class SQLiteAssessmentQueue:
 
             row = conn.execute(
                 """
-                UPDATE """ + QUEUE_TABLE + """
+                UPDATE """
+                + QUEUE_TABLE
+                + """
                 SET state = 'running', claimed_at = ?, claimed_by = ?, visibility_timeout = ?
                 WHERE job_id = (
-                    SELECT job_id FROM """ + QUEUE_TABLE + """
+                    SELECT job_id FROM """
+                + QUEUE_TABLE
+                + """
                     WHERE state = 'queued'
                     ORDER BY created_at
                     LIMIT 1
@@ -393,7 +399,9 @@ class SQLiteAssessmentQueue:
             if retries < 3:
                 conn.execute(
                     """
-                    UPDATE """ + QUEUE_TABLE + """
+                    UPDATE """
+                    + QUEUE_TABLE
+                    + """
                     SET state = 'queued', retries = retries + 1,
                         claimed_by = NULL, claimed_at = NULL, visibility_timeout = NULL
                     WHERE job_id = ?
