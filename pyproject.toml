@@ -86,7 +86,7 @@ vault = ["hvac>=2.0,<3.0"]
 
 slsa = ["in-toto>=2.0.0,<4.0"]
 
-dr = ["asyncpg>=0.30,<1.0", "boto3>=1.34,<2.0", "google-cloud-storage>=2.16,<3.0"]
+dr = ["asyncpg>=0.30,<1.0", "boto3>=1.34,<2.0", "google-cloud-storage>=2.16,<4.0"]
 
 [project.scripts]
 ishastra = "ishastra.cli:main"

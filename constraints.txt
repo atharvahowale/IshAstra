@@ -57,7 +57,7 @@ hvac==2.3.0
 
 # Optional: DR extra
 boto3==1.36.25
-google-cloud-storage==2.19.0
+google-cloud-storage==3.18.1
 
 # Optional: OTEL extra
 opentelemetry-api==1.45.2
