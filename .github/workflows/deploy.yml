@@ -40,7 +40,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Resolve image name
         id: image
         run: |
@@ -76,7 +76,7 @@ jobs:
     env:
       ISHASTRA_NAMESPACE: ishastra-staging
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Validate deployment inputs
         run: |
           set -euo pipefail
@@ -148,7 +148,7 @@ jobs:
     if: inputs.operation == 'deploy-staging' || inputs.operation == 'deploy-production'
     environment: staging
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Set up kubectl
         uses: azure/k8s-set-context@ae59a723ba9abe7a9655538854a025448dbab4aa  # v4
         with:
@@ -191,7 +191,7 @@ jobs:
     env:
       ISHASTRA_NAMESPACE: ishastra-production
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Require a release tag
         run: |
           if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
@@ -270,7 +270,7 @@ jobs:
     if: inputs.operation == 'deploy-production'
     environment: production
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Set up kubectl
         uses: azure/k8s-set-context@ae59a723ba9abe7a9655538854a025448dbab4aa  # v4
         with:
@@ -311,7 +311,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Set up kubectl
         uses: azure/k8s-set-context@ae59a723ba9abe7a9655538854a025448dbab4aa  # v4
         with:
@@ -333,7 +333,7 @@ jobs:
     if: inputs.operation == 'rollback-staging'
     environment: staging
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Set up kubectl
         uses: azure/k8s-set-context@ae59a723ba9abe7a9655538854a025448dbab4aa  # v4
         with:
@@ -371,7 +371,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Set up kubectl
         uses: azure/k8s-set-context@ae59a723ba9abe7a9655538854a025448dbab4aa  # v4
         with:
@@ -393,7 +393,7 @@ jobs:
     if: inputs.operation == 'rollback-production'
     environment: production
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - name: Set up kubectl
         uses: azure/k8s-set-context@ae59a723ba9abe7a9655538854a025448dbab4aa  # v4
         with:
