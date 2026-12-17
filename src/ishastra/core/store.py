@@ -3042,7 +3042,7 @@ async def overdue_findings(*, tenant: str, now: float, limit: int = 1000) -> lis
     A finding is not overdue when it is resolved or holds an approved, still
     valid risk exception. ``limit`` is a hard ceiling on the scan, not a page.
 
-    ponytail: no index on ``finding_records.due_at``; the table has one row per
+    # No index on ``finding_records.due_at``; the table has one row per
     fingerprint and this scans only its own tenant. Add a partial index if a
     tenant accumulates tens of thousands of records.
     """
@@ -3382,7 +3382,7 @@ def _bucket_epoch(timestamp: float, bucket: str) -> float:
 async def finding_trends(*, tenant: str, start: float, end: float, bucket: str = "day") -> dict[str, Any]:
     """Observation/new/resolved counts per time bucket for one tenant.
 
-    ponytail: scans the tenant's findings for the requested range (max 366 days)
+    # Scans the tenant's findings for the requested range (max 366 days)
     instead of maintaining rollups. Add a daily summary table if trend queries
     become a hot path on large datasets.
     """
