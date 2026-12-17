@@ -60,6 +60,9 @@ docs/tla/states/
 *.db-wal
 *.db-shm
 
+# Helm dependency charts (vendored - fetched by helm dependency build)
+deploy/helm/ishastra/charts/*.tgz
+
 # Local deployment secrets and generated security artefacts (never commit)
 prod-secrets/
 evidence/
