@@ -68,7 +68,7 @@ opentelemetry-instrumentation-redis==0.66b2
 opentelemetry-instrumentation-sqlalchemy==0.66b2
 opentelemetry-instrumentation-urllib==0.66b2
 opentelemetry-instrumentation-logging==0.66b2
-opentelemetry-exporter-otlp==1.45.2
+opentelemetry-exporter-otlp==1.46.1
 opentelemetry-exporter-prometheus==0.66b2
 
 # Optional: k8s-jobs extra
