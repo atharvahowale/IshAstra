@@ -265,7 +265,7 @@ Verify Receipt (Offline verification)
 
 ## TLA+ Formal Verification
 
-Scope Gate logic formally verified with 6 invariants over 21.4M states (`docs/tla/model-check-results.txt`).
+Scope Gate logic model-checked in TLA+ with 6 invariants over 21.4M states (`docs/tla/model-check-results.txt`). This checks a bounded spec model, not every production code path.
 
 | Invariant | Guarantees |
 |-----------|------------|

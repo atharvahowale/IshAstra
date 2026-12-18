@@ -6,6 +6,8 @@
 
 ### 🛡️ Authorization is enforced before every outbound connection IshAstra makes.
 
+**Beta release 4.0.2.** Ready for a supervised pilot. No third-party security audit yet.
+
 <br>
 
 [![License](https://img.shields.io/github/license/hacker-194/IshAstra?style=for-the-badge&color=2563eb)](LICENSE)
@@ -16,8 +18,7 @@
 [![TLA+](https://img.shields.io/badge/TLA%2B-model--checked-8b5cf6?style=flat-square)](docs/scope-gate/tla-verification.md)
 [![Ed25519](https://img.shields.io/badge/evidence-Ed25519--signed-0ea5e9?style=flat-square)](#signed-evidence-bundles)
 [![SARIF](https://img.shields.io/badge/reports-SARIF-22c55e?style=flat-square)](#why-ishastra)
-[![Status](https://img.shields.io/badge/status-4.0.2-22c55e?style=flat-square)](docs/quickstart/production.md)
-[![Stars](https://img.shields.io/github/stars/hacker-194/IshAstra?style=flat-square&logo=github&color=eab308)](https://github.com/hacker-194/IshAstra/stargazers)
+[![Status](https://img.shields.io/badge/status-4.0.2%20beta-f59e0b?style=flat-square)](docs/operations/startup-readiness.md)
 
 <p>
   <a href="#try-it-in-one-command"><b>Quick start</b></a> &nbsp;·&nbsp;
@@ -30,15 +31,6 @@
 </p>
 
 <img src="./assets/divider.svg" alt="" width="100%">
-
-<table>
-  <tr>
-    <td align="center" width="25%"><h2>6</h2><sub>TLA+ invariants</sub></td>
-    <td align="center" width="25%"><h2>6</h2><sub>TLA+ invariants verified</sub></td>
-    <td align="center" width="25%"><h2>3</h2><sub>default-deny gate layers</sub></td>
-    <td align="center" width="25%"><h2>$0</h2><sub>Apache-2.0 licensed</sub></td>
-  </tr>
-</table>
 
 </div>
 
@@ -77,10 +69,7 @@ Most scanners ask *"what can I find?"* IshAstra asks **"am I allowed to touch th
   </tr>
 </table>
 
-<details>
-<summary><b>📊 How IshAstra compares</b></summary>
-
-<br>
+## How IshAstra compares
 
 | Feature                           | **IshAstra** | Nuclei | Trivy | OWASP ZAP | OpenVAS |
 | --------------------------------- | :----------: | :----: | :---: | :-------: | :-----: |
@@ -92,9 +81,9 @@ Most scanners ask *"what can I find?"* IshAstra asks **"am I allowed to touch th
 | **Policy-as-code (CIDR+ASN+Geo)** |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
 | **DNS rebinding protection**      |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
 | **Free-tier deployable**          |      ✅      |   ✅   |  ✅   |    ❌     |   ❌    |
-| **TLA+ model-checked**            |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
+| **Model-checked scope gate**      |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
 
-</details>
+Comparison uses each project's public documentation at the time of writing. Check current upstream docs before you rely on a row.
 
 ## Try it in one command
 
@@ -197,7 +186,7 @@ flowchart LR
 | **3 · Pinned destination** | Returns a single `Destination` (scheme, host, port, IP), which prevents DNS rebinding | n/a |
 
 - **`ContextVar` isolation:** per-task scope binding for multi-tenant safety
-- **TLA+ verified:** 6 invariants verified (model-checked over authorized scopes)
+- **TLA+ model-checked spec:** 6 invariants verified in a bounded TLA+ model of the address policy. This proves the model, not every production code path
 
 ### 2. Break-glass dual approval
 
@@ -406,6 +395,7 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for:
 - 🎨 Code style (`ruff`, `mypy`)
 - 🧪 Testing requirements
 - 🔀 PR process
+- 🤖 AI-assistance policy
 
 <a href="https://github.com/hacker-194/IshAstra/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=hacker-194/IshAstra" alt="Contributors">
@@ -448,8 +438,9 @@ full list lives in [CLAIMS.md](CLAIMS.md).
   and NetworkPolicy controls.
 - **No multi-node performance data.** Single-machine baselines exist in
   [docs/reliability.md](docs/reliability.md), including a 1-hour CI paced soak
-  (67,118 jobs, 18.65 jobs/s, 0 failed, 0 timed out). The Locust 100-VU soak
-  has not run.
+  (67,118 jobs, 18.65 jobs/s, 0 failed, 0 timed out). A 1-hour Locust 100-VU
+  soak runs in CI on `main` and release tags. There is no multi-node capacity
+  commitment.
 - **`k8s-jobs` queue is experimental.** Integration tests exist but are skipped
   without a cluster. Not the default queue mode.
 - **`redis-streams` queue mode needs a live Redis to test.** Its integration
@@ -481,7 +472,7 @@ Released under the **Apache-2.0** license. See [LICENSE](LICENSE). Use is limite
 
 <img src="./assets/divider.svg" alt="" width="100%">
 
-Authorization-first. Audit-ready. Open source under Apache-2.0.
+Authorization-first. Model-checked scope gate. Open source under Apache-2.0.
 
 <br>
 

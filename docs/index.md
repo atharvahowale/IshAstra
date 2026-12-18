@@ -49,7 +49,7 @@ flowchart LR
 
 - **Database:** SQLite is available for local use and supervised single-process pilots. The supported production baseline is the [single-host PostgreSQL deployment runbook](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md); it does not provide HA or automatic failover.
 - **Queue:** in-process is the default (a restart loses queued jobs). Redis Streams is the durable option for multiple workers.
-- **Formal verification:** 6 TLA+ invariants across 21,458,641 states.
+- **TLA+ model check:** 6 invariants across 21,458,641 states in a bounded spec model. This proves the model, not every production code path.
 
 ## Deployment
 
