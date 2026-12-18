@@ -4,7 +4,7 @@
 
 <br>
 
-### 🛡️ Authorization is enforced before every outbound connection IshAstra makes.
+### Authorization is enforced before every outbound connection IshAstra makes.
 
 **Beta release 4.0.2.** Ready for a supervised pilot. No third-party security audit yet.
 
@@ -30,8 +30,6 @@
   <a href="#contributing"><b>Contributing</b></a>
 </p>
 
-<img src="./assets/divider.svg" alt="" width="100%">
-
 </div>
 
 ## Why IshAstra
@@ -41,49 +39,33 @@ Most scanners ask *"what can I find?"* IshAstra asks **"am I allowed to touch th
 <table>
   <tr>
     <td width="33%" valign="top">
-      <h3>🛡️ Default-deny</h3>
+      <h3>Default-deny</h3>
       The Scope Gate validates URL/host, DNS/IP and pinned destinations. External tools have different enforcement paths, and a configured gateway URL alone is not an end-to-end guarantee. The single-host Compose deployment blocks direct target egress, and queue workers issue the gateway's short-lived per-job capability tokens, so authorized target traffic leaves only through the gateway.
     </td>
     <td width="33%" valign="top">
-      <h3>🔐 Tenant isolation</h3>
+      <h3>Tenant isolation</h3>
       API-key tenant isolation, with per-task scope binding through <code>ContextVar</code>s, keeps tenants apart.
     </td>
     <td width="33%" valign="top">
-      <h3>⛓️ Audit chain</h3>
+      <h3>Audit chain</h3>
       Every gate decision is receipted in a cryptographic chain that is tamper-evident and verifiable offline. It supports evidence collection for control mapping; it is not a certification.
     </td>
   </tr>
   <tr>
     <td width="33%" valign="top">
-      <h3>📜 Policy-as-code</h3>
+      <h3>Policy-as-code</h3>
       Express scope as code with CIDR, ASN and geo rules in a signed scope file. The gate refuses anything else.
     </td>
     <td width="33%" valign="top">
-      <h3>🌐 DNS-rebinding proof</h3>
+      <h3>DNS-rebinding proof</h3>
       Hostnames are resolved, every IP is validated, and the connection is pinned to the single approved destination.
     </td>
     <td width="33%" valign="top">
-      <h3>🧰 Real tools</h3>
+      <h3>External tools</h3>
       Runs Nuclei, nmap, SQLMap and Nikto through adapters that re-check the gate and emit normalized findings.
     </td>
   </tr>
 </table>
-
-## How IshAstra compares
-
-| Feature                           | **IshAstra** | Nuclei | Trivy | OWASP ZAP | OpenVAS |
-| --------------------------------- | :----------: | :----: | :---: | :-------: | :-----: |
-| **Default-deny authorization**    |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
-| **API-key tenant isolation**      |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
-| **Cryptographic audit chain**     |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
-| **SARIF + compliance reports**    |      ✅      |   ✅   |  ✅   |    ✅     |   ✅    |
-| **Runs Nuclei / nmap / SQLMap**   |      ✅      |   ✅   |  ❌   |    ❌     |   ❌    |
-| **Policy-as-code (CIDR+ASN+Geo)** |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
-| **DNS rebinding protection**      |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
-| **Free-tier deployable**          |      ✅      |   ✅   |  ✅   |    ❌     |   ❌    |
-| **Model-checked scope gate**      |      ✅      |   ❌   |  ❌   |    ❌     |   ❌    |
-
-Comparison uses each project's public documentation at the time of writing. Check current upstream docs before you rely on a row.
 
 ## Try it in one command
 
@@ -97,7 +79,7 @@ ishastra demo
 
 The demo writes its own Ed25519-signed scope (localhost only), generates an admin key, uses SQLite, and prints the URL plus the key you paste into the top bar. Nothing outside `.ishastra-demo/` is touched.
 
-### Drop it into CI
+### Use in CI
 
 The bundled GitHub Action runs a scoped assessment and uploads SARIF:
 
@@ -114,18 +96,18 @@ The bundled GitHub Action runs a scoped assessment and uploads SARIF:
 
 ```mermaid
 flowchart TB
-    API["🌐 REST API<br/>FastAPI"] --> Q["📬 Job queue<br/>in-process · Redis Streams · k8s-jobs"]
-    Q --> W["⚙️ Assessment worker<br/>threaded pool"]
+    API["REST API<br/>FastAPI"] --> Q["Job queue<br/>in-process · Redis Streams · k8s-jobs"]
+    Q --> W["Assessment worker<br/>threaded pool"]
 
-    subgraph GATE["🛡️ Scope Gate: default-deny authorization"]
+    subgraph GATE["Scope Gate: default-deny authorization"]
         direction LR
         L1["Layer 1<br/>URL / Host"] --> L2["Layer 2<br/>DNS / IP policy"] --> L3["Layer 3<br/>Pinned destination"]
-        L3 -.-> OBS["👁️ Observer<br/>IshAstra Proof"]
+        L3 -.-> OBS["Observer<br/>IshAstra Proof"]
     end
 
     W --> GATE
 
-    subgraph AD["🧰 Adapter framework"]
+    subgraph AD["Adapter framework"]
         direction LR
         HTTP["HTTP probe"]
         CRAWL["Crawler"]
@@ -134,12 +116,12 @@ flowchart TB
     end
 
     GATE --> AD
-    AD --> F["📊 Findings engine<br/>Normalize → Dedupe → Redact → Persist (SQLite) → Export"]
+    AD --> F["Findings engine<br/>Normalize → Dedupe → Redact → Persist (SQLite) → Export"]
 ```
 
 > Every adapter re-checks the Scope Gate internally, so a misbehaving adapter can't bypass authorization.
 
-## Security spine
+## Security model
 
 | Component | What it does | Key property |
 | :-------- | :----------- | :----------- |
@@ -149,13 +131,13 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    CAP["🔐 Capability<br/>Token (Ed25519)"] --> EG["🌐 Egress<br/>Gateway (component)"]
+    CAP["Capability<br/>Token (Ed25519)"] --> EG["Egress<br/>Gateway (component)"]
     EG -. "job-bound token" .-> TOOLS["Nuclei · nmap · HTTP"]
-    TOOLS --> ES["✍️ Evidence<br/>Signing"]
-    ES --> BUNDLE["📦 Signed<br/>evidence.zip"]
+    TOOLS --> ES["Evidence<br/>Signing"]
+    ES --> BUNDLE["Signed<br/>evidence.zip"]
 ```
 
-## Core innovations
+## Core capabilities
 
 ### 1. Scope Gate: default-deny authorization
 
@@ -164,12 +146,12 @@ flowchart LR
 ```mermaid
 flowchart LR
     R(["Outbound<br/>request"]) --> L1{"Layer 1<br/>URL · host · port<br/>in scope?"}
-    L1 -- "no" --> D1["⛔ DENY"]
+    L1 -- "no" --> D1["DENY"]
     L1 -- "yes" --> L2{"Layer 2<br/>every resolved IP<br/>authorized?"}
-    L2 -- "no" --> D2["⛔ DENY"]
+    L2 -- "no" --> D2["DENY"]
     L2 -- "yes" --> L3["Layer 3<br/>pin destination<br/>scheme · host · port · IP"]
-    L3 --> OK(["✅ ALLOW<br/>connect to pinned IP only"])
-    D1 -.-> PR["⛓️ Receipt in audit chain"]
+    L3 --> OK(["ALLOW<br/>connect to pinned IP only"])
+    D1 -.-> PR["Receipt in audit chain"]
     D2 -.-> PR
     OK -.-> PR
 
@@ -198,7 +180,7 @@ Emergency authorization with a dual-approval workflow. Time-bounded, audited and
 
 ```mermaid
 flowchart LR
-    G["🔑 Grant<br/>authorized scope"] --> GT["🛡️ Gate<br/>allow / deny"] --> P["⛓️ Proof<br/>receipt in chain"] --> V["✅ Verify<br/>offline"]
+    G["Grant<br/>authorized scope"] --> GT["Gate<br/>allow / deny"] --> P["Proof<br/>receipt in chain"] --> V["Verify<br/>offline"]
 ```
 
 Every gate decision is receipted. The chain is **tamper-evident** and **verifiable offline**. It supports evidence collection for control mapping; it is not a certification.
@@ -229,8 +211,8 @@ flowchart LR
     C["HTML report"] --> M
     D["Audit-chain<br/>entries"] --> M
     E["Exact scope<br/>document"] --> M
-    M["✍️ Signed manifest<br/>Ed25519 · SHA-256 pinned"] --> Z["📦 evidence.zip"]
-    Z --> VF["✅ Offline verify<br/>tampering rejected"]
+    M["Signed manifest<br/>Ed25519 · SHA-256 pinned"] --> Z["evidence.zip"]
+    Z --> VF["Offline verify<br/>tampering rejected"]
 ```
 
 ```bash
@@ -361,11 +343,11 @@ curl -X POST http://localhost:8000/api/assess \
 
 | Role | Read the workspace | Submit, cancel, retry, triage | Manage teams and members |
 | :--- | :----------------: | :--------------------------: | :----------------------: |
-| `viewer` | ✅ | ❌ | ❌ |
-| `team_member` | ✅ | ❌ | ❌ |
-| `org_member` | ✅ | ✅ | ❌ |
-| `team_lead` | ✅ | ✅ | ✅ teams |
-| `org_admin` | ✅ | ✅ | ✅ |
+| `viewer` | Yes | No | No |
+| `team_member` | Yes | No | No |
+| `org_member` | Yes | Yes | No |
+| `team_lead` | Yes | Yes | Yes (teams) |
+| `org_admin` | Yes | Yes | Yes |
 
 The submitter always keeps access to their own job, whatever their role. Team
 and org tables are created automatically at startup; no migration step.
@@ -374,39 +356,34 @@ and org tables are created automatically at startup; no migration step.
 
 ## Documentation
 
-| | Guide | |
-| :-: | :---- | :-- |
-| 🚀 | [Quick Start](docs/quickstart/overview.md) | Install and run your first assessment |
-| 🏗️ | [Architecture](ARCHITECTURE.md) | System design and deployment constraints |
-| 🛡️ | [Scope Gate Deep Dive](docs/scope-gate/concepts.md) | How authorization decisions are made |
-| 🔌 | [Adapter Development](docs/adapters/custom.md) | Build your own adapter |
-| 🌍 | [Ecosystem](docs/ecosystem.md) | How nuclei, ZAP, Trivy, Semgrep and OpenVAS fit, and how to import their results |
-| 📦 | [Deployment Guide](DEPLOYMENT.md) | Deploy beyond the demo |
-| 🏭 | [Production Deployment & Readiness](docs/quickstart/production.md) | What to know before promising uptime |
-| 💸 | [Free-Tier Deployment](docs/deployment/free-tier.md) | The $0/month path |
-| 🔑 | [API Reference](docs/api/authentication.md) | Authentication and endpoints |
-| 📋 | [Compliance Mapping](docs/compliance/overview.md) | Compliance overview |
+| Guide | Description |
+| :---- | :-- |
+| [Quick Start](docs/quickstart/overview.md) | Install and run your first assessment |
+| [Architecture](ARCHITECTURE.md) | System design and deployment constraints |
+| [Scope Gate Deep Dive](docs/scope-gate/concepts.md) | How authorization decisions are made |
+| [Adapter Development](docs/adapters/custom.md) | Build your own adapter |
+| [Ecosystem](docs/ecosystem.md) | How nuclei, ZAP, Trivy, Semgrep and OpenVAS fit, and how to import their results |
+| [Deployment Guide](DEPLOYMENT.md) | Deploy beyond the demo |
+| [Production Deployment & Readiness](docs/quickstart/production.md) | What to know before promising uptime |
+| [Free-Tier Deployment](docs/deployment/free-tier.md) | The free-tier deployment path |
+| [API Reference](docs/api/authentication.md) | Authentication and endpoints |
+| [Compliance Mapping](docs/compliance/overview.md) | Compliance overview |
 
 ## Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for:
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for:
 
-- 🧑‍💻 Development setup
-- 🎨 Code style (`ruff`, `mypy`)
-- 🧪 Testing requirements
-- 🔀 PR process
-- 🤖 AI-assistance policy
+- Development setup
+- Code style (`ruff`, `mypy`)
+- Testing requirements
+- PR process
 
-<a href="https://github.com/hacker-194/IshAstra/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=hacker-194/IshAstra" alt="Contributors">
-</a>
 
 ## Security
 
-- 🔒 [Security Policy](SECURITY.md): vulnerability disclosure
-- 🔍 [Security Review](docs/security-review.md)
-- 📐 [TLA+ Verification](docs/scope-gate/tla-verification.md)
-
+- [Security Policy](SECURITY.md): vulnerability disclosure
+- [Security Review](docs/security-review.md)
+- [TLA+ Verification](docs/scope-gate/tla-verification.md)
 
 
 ## Limitations
@@ -463,19 +440,9 @@ Released under the **Apache-2.0** license. See [LICENSE](LICENSE). Use is limite
 
 ## Community
 
-- 💬 **Questions and ideas:** [GitHub Discussions](https://github.com/hacker-194/IshAstra/discussions)
-- 🐛 **Bugs and requests:** [GitHub Issues](https://github.com/hacker-194/IshAstra/issues)
+- **Questions and ideas:** [GitHub Discussions](https://github.com/hacker-194/IshAstra/discussions)
+- **Bugs and requests:** [GitHub Issues](https://github.com/hacker-194/IshAstra/issues)
 
-<br>
-
-<div align="center">
-
-<img src="./assets/divider.svg" alt="" width="100%">
+---
 
 Authorization-first. Model-checked scope gate. Open source under Apache-2.0.
-
-<br>
-
-[Star this repo](https://github.com/hacker-194/IshAstra) &nbsp;·&nbsp; [Report a bug](https://github.com/hacker-194/IshAstra/issues) &nbsp;·&nbsp; [Join the discussion](https://github.com/hacker-194/IshAstra/discussions)
-
-</div>

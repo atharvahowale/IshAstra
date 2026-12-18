@@ -5,7 +5,7 @@
 # Default: everything needs a maintainer review.
 * @hacker-194
 
-# The authorization core is the product's moat and has a TLA+ model-checked spec. Changes
+# The authorization core is security-critical and has a TLA+ model-checked spec. Changes
 # here can silently widen what the platform is willing to connect to, so they
 # never ship on a green test run alone.
 /src/ishastra/security/authorization/scope.py @hacker-194

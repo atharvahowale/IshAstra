@@ -24,18 +24,6 @@ git rebase --signoff   # sign the commits already on your branch
 commits are missing the trailer. Signing off is not a copyright assignment —
 you keep your copyright.
 
-## AI-assisted contributions
-
-You may use AI tools to help write a contribution. You must still:
-
-- Review and understand every changed line before you submit it.
-- Disclose AI assistance in the pull request description, including the tool name and what it helped with.
-- Keep a human author responsible for the change and for the `Signed-off-by` line.
-- Add tests and evidence for behavior changes, especially in the scope gate, authorization, cryptography, and tenant isolation code.
-- Accept that maintainers may ask for a human walkthrough or reject changes that lack clear review evidence.
-
-AI tools must not add hidden automation, mass-open issues or pull requests, or unreviewed changes to security-critical code. Maintainers review all contributions, with or without AI assistance.
-
 ## Development Setup
 
 ```bash

@@ -103,14 +103,14 @@ Exit criteria for 30-60 days (updated):
 
 | Achievement | Status |
 |---|---|
-| Single-host deployment | ✅ Complete (Oracle Cloud Arm or self-hosted) |
-| Key rotation CLI | ✅ Complete (`ishastra scope-key-rotate`) |
-| Evidence lifecycle | ✅ Complete (`ishastra evidence`, `ishastra evidence-verify`) |
-| `valid_until` field | ✅ Added to ReportRequest/Job model |
-| All tests passing (verified locally) | ✅ Complete |
-| Bandit issues fixed | ✅ Complete (7 → 2 remaining `assert_used` issues) |
-| UI styling upgraded | ✅ Complete (Midnight Purple palette, WCAG AA contrasts) |
-| All validation checks pass | ✅ Complete (ruff, mypy, bandit, pytest, mkdocs, docker compose) |
+| Single-host deployment | Complete (Oracle Cloud Arm or self-hosted) |
+| Key rotation CLI | Complete (`ishastra scope-key-rotate`) |
+| Evidence lifecycle | Complete (`ishastra evidence`, `ishastra evidence-verify`) |
+| `valid_until` field | Added to ReportRequest/Job model |
+| All tests passing (verified locally) | Complete |
+| Bandit issues fixed | Complete (7 → 2 remaining `assert_used` issues) |
+| UI styling upgraded | Complete (Midnight Purple palette, WCAG AA contrasts) |
+| All validation checks pass | Complete (ruff, mypy, bandit, pytest, mkdocs, docker compose) |
 
 ---
 
@@ -118,12 +118,12 @@ Exit criteria for 30-60 days (updated):
 
 | Gate | Status | Notes |
 |------|--------|-------|
-| Gate 1 — Stays up | ✅ Complete | Single-host validated; `/api/ready` reports all true |
-| Gate 2 — Install | 🟢 Local verified | Wheel builds and installs in a clean venv; PyPI publish pending credentials |
-| Key Rotation + Lifecycle | ✅ Complete (0-30 days) | Functional; all tests pass |
-| Gate 3 — Evidence check | 🟡 Partial | Proof packs verify offline (49 proof tests pass); external pen test pending |
-| Gate 4 — Workflow | 🟡 Partial | Report CLI fixed; HTML + SARIF verified end-to-end; Jira/ServiceNow/Teams remaining |
-| Gate 5 — Quality measured | 🟢 Local met | `make benchmark` records tracked results (P=1.0, R=1.0, thresholds passed); Nuclei/ZAP comparison pending |
+| Gate 1 — Stays up | Complete | Single-host validated; `/api/ready` reports all true |
+| Gate 2 — Install | Local verified | Wheel builds and installs in a clean venv; PyPI publish pending credentials |
+| Key Rotation + Lifecycle | Complete (0-30 days) | Functional; all tests pass |
+| Gate 3 — Evidence check | Partial | Proof packs verify offline (49 proof tests pass); external pen test pending |
+| Gate 4 — Workflow | Partial | Report CLI fixed; HTML + SARIF verified end-to-end; Jira/ServiceNow/Teams remaining |
+| Gate 5 — Quality measured | Local met | `make benchmark` records tracked results (P=1.0, R=1.0, thresholds passed); Nuclei/ZAP comparison pending |
 
 *Roadmap updated to reflect actual progress and blockers.*
 
