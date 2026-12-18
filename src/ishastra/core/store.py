@@ -2149,7 +2149,7 @@ async def save_job(
 
     db = await get_database()
     chain_hash: str | None = None
-    async with db.transaction() as conn:
+    async with db.transaction_with_tenant(tenant) as conn:
         try:
             existing = await _fetchone(
                 conn,
@@ -3952,7 +3952,7 @@ async def deactivate_tenant_user(*, tenant_id: str, user_id: str) -> bool:
 
 async def append_audit(entry: dict[str, Any]) -> None:
     db = await get_database()
-    async with db.transaction() as conn:
+    async with db.transaction_with_tenant(entry.get("tenant")) as conn:
         await _execute(
             conn,
             "INSERT INTO audit_log (tenant, event, ts, data) VALUES (?, ?, ?, ?)",
@@ -4043,6 +4043,7 @@ async def chain_append(
     seal: Callable[[int, str], tuple[str, dict[str, Any]]],
     *,
     genesis: str,
+    tenant: str | None = None,
     attempts: int = 8,
 ) -> tuple[int, str, dict[str, Any]]:
     """Seal one audit entry: allocate its sequence, hash it and insert it atomically.
@@ -4057,7 +4058,7 @@ async def chain_append(
     for attempt in range(attempts):
         try:
             db = await get_database()
-            async with db.transaction() as conn:
+            async with db.transaction_with_tenant(tenant) as conn:
                 return await chain_append_in_transaction(conn, seal, genesis=genesis)
         except Exception as exc:
             if not _is_chain_race(exc) or attempt + 1 >= attempts:

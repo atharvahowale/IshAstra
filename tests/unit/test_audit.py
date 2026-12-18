@@ -25,6 +25,33 @@ def temp_db():
     asyncio.run(store.reset_database())
 
 
+class TestTenantContext:
+    async def test_persistence_sets_tenant_for_rls(self, temp_db, monkeypatch):
+        from ishastra.core.jobs import Job, JobState
+
+        db = await store.get_database()
+        tenants: list[str | None] = []
+
+        class RecordingDb:
+            def __getattr__(self, name):
+                return getattr(db, name)
+
+            def transaction_with_tenant(self, tenant_id):
+                tenants.append(tenant_id)
+                return db.transaction_with_tenant(tenant_id)
+
+        async def fake_get_database():
+            return RecordingDb()
+
+        monkeypatch.setattr(store, "get_database", fake_get_database)
+        await AuditLog(persistent=True).record_async({"event": "e", "tenant": "tenant-a"})
+        await AuditChain(persistent=True).append_async({"event": "e", "tenant": "tenant-a"})
+        job = Job(target="https://example.com", profile="web", actor="tenant-a", policy={})
+        job.state = JobState.COMPLETED
+        await store.save_job(job, tenant="tenant-a")
+        assert tenants == ["tenant-a", "tenant-a", "tenant-a"]
+
+
 class TestAuditLog:
     """Test AuditLog in-memory and persistent modes."""
 

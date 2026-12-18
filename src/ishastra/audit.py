@@ -164,6 +164,7 @@ class AuditChain:
                     store.chain_append(
                         lambda seq, prev: self._seal(entry, seq, prev),
                         genesis=GENESIS_HASH,
+                        tenant=entry.get("tenant"),
                     )
                 )
             else:
@@ -182,6 +183,7 @@ class AuditChain:
             sequence, digest, body = await store.chain_append(
                 lambda seq, prev: self._seal(entry, seq, prev),
                 genesis=GENESIS_HASH,
+                tenant=entry.get("tenant"),
             )
         else:
             sequence = len(self._entries) + 1
