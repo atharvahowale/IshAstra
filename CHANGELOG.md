@@ -1,6 +1,34 @@
 # Changelog
 
-## Unreleased
+## 4.0.1 - 2026-12-18
+
+### Fixed
+
+- **PostgreSQL workers could not save a finished job or its audit entries.** The
+  worker callback ran without a tenant context, so Row-Level Security refused
+  the `jobs`, `audit_log`, and `audit_chain` writes with
+  `new row violates row-level security policy`. `save_job`, `append_audit`, and
+  `chain_append` now set the tenant context for their transaction, and
+  `AuditChain` passes the entry tenant to `chain_append`. The Compose stack E2E
+  scan now completes against PostgreSQL.
+- **The Docs workflow could not deploy.** GitHub Pages was set to branch mode
+  from `gh-pages` and the `github-pages` environment allowed only that branch.
+  Pages now uses GitHub Actions and allows deployments from `main`.
+- **The Compose E2E scan scope refused the test container.** The CI scope
+  allowed only loopback, but the `test-target` container resolves to a Docker
+  network address in `172.16.0.0/12`; the CI scope now includes that range.
+- **The Docker Security & SBOM workflow could not push its image.** The legacy
+  GHCR packages predate the repository rename and do not allow Actions writes
+  from this repository. CI and release images now use
+  `ghcr.io/hacker-194/ishastra-platform`, which GitHub links to the repository.
+
+### Changed
+
+- Released `4.0.1`. The Python package, Helm chart, deployment values, and
+  container image tags match `4.0.1`.
+- PyPI publishing is gated by repository variable `PYPI_PUBLISH=true`, so a
+  release tag creates the GitHub release and container image before the
+  one-time PyPI trusted-publisher setup exists.
 
 ### Added
 

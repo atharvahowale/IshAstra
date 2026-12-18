@@ -9,14 +9,14 @@
 global:
 
   image:
-    repository: ghcr.io/hacker-194/ishastra
-    tag: "4.0.0"
+    repository: ghcr.io/hacker-194/ishastra-platform
+    tag: "4.0.1"
     pullPolicy: IfNotPresent
     pullSecrets: []
 
   labels:
     app.kubernetes.io/name: ishastra
-    app.kubernetes.io/version: "4.0.0"
+    app.kubernetes.io/version: "4.0.1"
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/component: security-assessment
 

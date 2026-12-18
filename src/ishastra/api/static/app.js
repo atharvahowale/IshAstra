@@ -2235,7 +2235,7 @@ async function updateSystemStatus() {
   }
 
   if (version) {
-    const buildVersion = document.querySelector('meta[name="build-version"]')?.content || 'v4.0.0';
+    const buildVersion = document.querySelector('meta[name="build-version"]')?.content || 'v4.0.1';
     version.textContent = buildVersion;
   }
 }

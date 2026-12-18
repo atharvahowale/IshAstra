@@ -1227,18 +1227,18 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
-          tags: ghcr.io/hacker-194/ishastra:ci-${{ github.sha }}
+          tags: ghcr.io/hacker-194/ishastra-platform:ci-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Install cosign
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab  # v4.1.4
       - name: Sign image with cosign (keyless)
         run: |
-          cosign sign --yes ghcr.io/hacker-194/ishastra:ci-${{ github.sha }}
+          cosign sign --yes ghcr.io/hacker-194/ishastra-platform:ci-${{ github.sha }}
       - name: Attest image build provenance
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be  # v2
         with:
-          subject-name: ghcr.io/hacker-194/ishastra
+          subject-name: ghcr.io/hacker-194/ishastra-platform
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 

@@ -5,9 +5,8 @@ IshAstra uses semantic versioning. The package version, Helm chart version, and 
 ## Version locations
 
 - `pyproject.toml`: `[project].version`
-- `src/ishastra/__init__.py`: `__version__`
-- `deploy/helm/ishastra/Chart.yaml`: `version`
-- Git tag: `vX.Y.Z` (for example `v4.0.0`)
+- `deploy/helm/ishastra/Chart.yaml`: `version` and `appVersion`
+- Git tag: `vX.Y.Z` (for example `v4.0.1`)
 
 ## Pre-release checks
 
@@ -31,14 +30,16 @@ Pushing a version tag starts `.github/workflows/release.yml`. The workflow:
 6. Writes `SHA256SUMS` and signs it with Sigstore cosign.
 7. Creates build provenance attestation and uploads the artifacts.
 8. Creates or updates the GitHub release.
-9. Publishes the wheel and sdist to PyPI through trusted publishing.
+9. Publishes the wheel and sdist to PyPI through trusted publishing when the
+   repository variable `PYPI_PUBLISH` is set to `true`.
 
 PyPI publishing needs a one-time trusted publisher setup at PyPI for repository
-`hacker-194/IshAstra`, workflow `release.yml`, and environment `pypi`.
+`hacker-194/IshAstra`, workflow `release.yml`, and environment `pypi`. After
+that setup, set the repository variable `PYPI_PUBLISH=true`.
 
 ## Creating a release
 
 ```bash
-git tag v4.0.0
-git push origin v4.0.0
+git tag v4.0.1
+git push origin v4.0.1
 ```

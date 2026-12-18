@@ -22,8 +22,8 @@ the project.
 
 | | |
 |---|---|
-| **Status** | Code complete locally: the wheel builds, installs into a clean venv, and `ishastra demo` serves. GHCR image publishing already runs from `.github/workflows/publish.yml`. PyPI is not published yet. |
-| **Work** | Create the PyPI project once (free, no card) and enable trusted publishing so `.github/workflows/release.yml` publishes over OIDC with no stored token; tag `v4.0.0` |
+| **Status** | Wheel builds and installs cleanly; `ishastra demo` works; docs deploy from `main`; container images publish from `.github/workflows/publish.yml`. PyPI has a one-time account setup left. |
+| **Work** | Create the PyPI project once (free, no card), enable trusted publishing, set repository variable `PYPI_PUBLISH=true`, then push tag `v4.0.1` |
 | **Exit criterion** | `pip install ishastra && ishastra demo` works from PyPI on a clean machine; image pulls for amd64 and arm64; docs URL serves the site |
 
 ## Key Rotation and Evidence Lifecycle (0-30 days work completed)

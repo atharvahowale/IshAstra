@@ -214,8 +214,8 @@ helm uninstall ishastra -n ishastra-prod
 
 | Parameter | Description | Default |
 |-----------|-------------|---------|
-| `global.image.repository` | Image repository | `ghcr.io/hacker-194/ishastra` |
-| `global.image.tag` | Image tag | `4.0.0` |
+| `global.image.repository` | Image repository | `ghcr.io/hacker-194/ishastra-platform` |
+| `global.image.tag` | Image tag | `4.0.1` |
 | `global.podSecurityStandard` | Pod Security Standard | `restricted` |
 
 ### API

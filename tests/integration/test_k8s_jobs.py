@@ -753,7 +753,7 @@ class TestK8sJobQueueIntegration:
         # Create minimal config
         config = K8sJobConfig(
             namespace=k8s_cluster.namespace,
-            image="ghcr.io/hacker-194/ishastra:4.0.0",
+            image="ghcr.io/hacker-194/ishastra-platform:4.0.1",
             service_account="ishastra",
             network_policy_enabled=False,  # Disable for this test
         )
@@ -814,7 +814,7 @@ class TestK8sJobQueueIntegration:
 
         config = K8sJobConfig(
             namespace=k8s_cluster.namespace,
-            image="ghcr.io/hacker-194/ishastra:4.0.0",
+            image="ghcr.io/hacker-194/ishastra-platform:4.0.1",
             service_account="ishastra",
             network_policy_enabled=False,
         )

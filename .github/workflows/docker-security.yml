@@ -30,12 +30,12 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  # GHCR repository names must be lowercase. Publish to a CI-only package name
-  # that this repository creates and links on first push. Older packages
-  # (`ishastra`, `ishastra-ci`) predate the repository rename and do not grant
-  # this repository Actions write access, which fails the push with
+  # GHCR repository names must be lowercase. Publish to a package name that this
+  # repository creates and links on first push. Older packages (`ishastra`,
+  # `ishastra-ci`) predate the repository rename and do not grant this
+  # repository Actions write access, which fails the push with
   # `permission_denied: write_package`.
-  IMAGE_NAME: ${{ github.repository_owner }}/ishastra-scan
+  IMAGE_NAME: ${{ github.repository_owner }}/ishastra-platform
   TRIVY_VERSION: 0.76.2
   SYFT_VERSION: v1.10.0
 

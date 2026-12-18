@@ -16,7 +16,7 @@
 [![TLA+](https://img.shields.io/badge/TLA%2B-model--checked-8b5cf6?style=flat-square)](docs/scope-gate/tla-verification.md)
 [![Ed25519](https://img.shields.io/badge/evidence-Ed25519--signed-0ea5e9?style=flat-square)](#signed-evidence-bundles)
 [![SARIF](https://img.shields.io/badge/reports-SARIF-22c55e?style=flat-square)](#why-ishastra)
-[![Status](https://img.shields.io/badge/status-4.0.0-22c55e?style=flat-square)](docs/quickstart/production.md)
+[![Status](https://img.shields.io/badge/status-4.0.1-22c55e?style=flat-square)](docs/quickstart/production.md)
 [![Stars](https://img.shields.io/github/stars/hacker-194/IshAstra?style=flat-square&logo=github&color=eab308)](https://github.com/hacker-194/IshAstra/stargazers)
 
 <p>

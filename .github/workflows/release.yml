@@ -98,10 +98,12 @@ jobs:
   # https://pypi.org/manage/project/ishastra/settings/publishing/ with
   # owner=<org>, repo=<repo>, workflow=release.yml, environment=pypi. Only this
   # workflow publishes to PyPI, and it publishes the exact wheel/sdist tested
-  # and signed by the release job above.
+  # and signed by the release job above. Set repository variable
+  # PYPI_PUBLISH=true after the publisher is configured.
   publish-pypi:
     name: Publish to PyPI
     needs: release
+    if: vars.PYPI_PUBLISH == 'true'
     runs-on: ubuntu-latest
     environment:
       name: pypi

@@ -6,7 +6,7 @@ commonLabels:
   app.kubernetes.io/name: ishastra-observability
   app.kubernetes.io/part-of: ishastra
   app.kubernetes.io/managed-by: kustomize
-  app.kubernetes.io/version: "4.0.0"
+  app.kubernetes.io/version: "4.0.1"
   environment: production
 
 

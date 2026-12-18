@@ -72,7 +72,7 @@ eventPublisher:
 
   image:
     repository: "ishastra/event-publisher"
-    tag: "4.0.0"
+    tag: "4.0.1"
     pullPolicy: IfNotPresent
 
   resources:
@@ -129,7 +129,7 @@ eventConsumers:
 
     image:
       repository: "ishastra/assessment-handler"
-      tag: "4.0.0"
+      tag: "4.0.1"
       pullPolicy: IfNotPresent
 
     resources:
@@ -161,7 +161,7 @@ eventConsumers:
 
     jobTemplate:
 
-      image: "ishastra/assessment-worker:4.0.0"
+      image: "ishastra/assessment-worker:4.0.1"
 
       resources:
         limits:
@@ -208,7 +208,7 @@ eventConsumers:
 
     image:
       repository: "ishastra/findings-projection"
-      tag: "4.0.0"
+      tag: "4.0.1"
       pullPolicy: IfNotPresent
 
     resources:
@@ -244,7 +244,7 @@ eventConsumers:
 
     image:
       repository: "ishastra/compliance-projection"
-      tag: "4.0.0"
+      tag: "4.0.1"
       pullPolicy: IfNotPresent
 
     resources:
@@ -280,7 +280,7 @@ eventConsumers:
 
     image:
       repository: "ishastra/history-projection"
-      tag: "4.0.0"
+      tag: "4.0.1"
       pullPolicy: IfNotPresent
 
     resources:
@@ -316,7 +316,7 @@ eventConsumers:
 
     image:
       repository: "ishastra/metrics-projection"
-      tag: "4.0.0"
+      tag: "4.0.1"
       pullPolicy: IfNotPresent
 
     resources:
@@ -348,7 +348,7 @@ eventConsumers:
 
     image:
       repository: "ishastra/webhook-consumer"
-      tag: "4.0.0"
+      tag: "4.0.1"
       pullPolicy: IfNotPresent
 
     resources:
@@ -399,7 +399,7 @@ schemaRegistry:
 
   image:
     repository: "ishastra/schema-registry"
-    tag: "4.0.0"
+    tag: "4.0.1"
     pullPolicy: IfNotPresent
 
   resources:

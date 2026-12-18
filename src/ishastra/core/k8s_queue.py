@@ -631,7 +631,7 @@ def get_k8s_assessment_queue(
     """Factory for K8s Jobs queue."""
     image = os.environ.get("ISHASTRA_K8S_IMAGE", "").strip() or (
         f"{os.environ.get('ISHASTRA_K8S_IMAGE_REPOSITORY', 'ghcr.io/your-org/ishastra')}"
-        f":{os.environ.get('ISHASTRA_K8S_IMAGE_TAG', '4.0.0')}"
+        f":{os.environ.get('ISHASTRA_K8S_IMAGE_TAG', '4.0.1')}"
     )
     if os.environ.get("ISHASTRA_ENV", "").strip().lower() == "production" and "your-org/ishastra" in image:
         raise ValueError(

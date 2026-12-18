@@ -1,5 +1,5 @@
 REGISTRY ?= ghcr.io/hacker-194
-TAG ?= v4.0.0
+TAG ?= v4.0.1
 NAMESPACE ?= ishastra-system
 RELEASE ?= ishastra
 PLATFORM ?= linux/amd64,linux/arm64
@@ -11,11 +11,11 @@ help:
 
 build: ## Build a Docker image for the host platform
 	docker buildx create --name ishastra-builder --use 2>/dev/null || docker buildx use ishastra-builder
-	docker buildx build -t $(REGISTRY)/ishastra:$(TAG) -f Dockerfile --load .
+	docker buildx build -t $(REGISTRY)/ishastra-platform:$(TAG) -f Dockerfile --load .
 
 push: ## Build and push the multi-arch image
 	docker buildx create --name ishastra-builder --use 2>/dev/null || docker buildx use ishastra-builder
-	docker buildx build --platform $(PLATFORM) -t $(REGISTRY)/ishastra:$(TAG) -f Dockerfile --push .
+	docker buildx build --platform $(PLATFORM) -t $(REGISTRY)/ishastra-platform:$(TAG) -f Dockerfile --push .
 
 build-and-push: push ## Alias for push
 

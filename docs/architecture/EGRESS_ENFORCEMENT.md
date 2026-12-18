@@ -128,7 +128,7 @@ docker run --rm --privileged --user 0 --network bridge \
   --sysctl net.ipv4.ip_forward=1 \
   -v /tmp/egress.nft:/egress.nft:ro \
   -v "$PWD/scripts/verify_firewall.sh:/lab.sh:ro" \
-  ghcr.io/hacker-194/ishastra:4.0.0 \
+  ghcr.io/hacker-194/ishastra-platform:4.0.1 \
   sh -c 'apt-get update -qq && apt-get install -y -qq nftables iproute2 && sh /lab.sh /egress.nft'
 ```
 
