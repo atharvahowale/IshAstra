@@ -146,6 +146,15 @@ def test_jwks_file_named_by_environment_is_used(keypair, tmp_path, monkeypatch):
     assert parse_scope_document(_signed(DOC, key_path)).program == "Signed engagement"
 
 
+def test_missing_jwks_file_named_by_environment_is_reported(keypair, tmp_path, monkeypatch):
+    key_path, _ = keypair
+    missing = tmp_path / "missing-jwks.json"
+    monkeypatch.setenv("ISHASTRA_SCOPE_JWKS", str(missing))
+    configure_signing(None)
+    with pytest.raises(ValueError, match="JWKS .* cannot be read"):
+        parse_scope_document(_signed(DOC, key_path))
+
+
 def test_key_rotation_keeps_old_keys_and_refreshes_file_backed_verification(tmp_path, monkeypatch):
     old_pem, old_jwk = scope_signing.generate_keypair("kid-old")
     old_path = _pem_file(tmp_path, "old.pem", old_pem)

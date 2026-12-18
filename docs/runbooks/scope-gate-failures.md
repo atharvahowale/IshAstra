@@ -215,7 +215,7 @@ DELETE FROM sessions WHERE tenant_id = 'acme-corp';
 kubectl exec -n ishastra ishastra-api-xxx -- /usr/local/bin/ishastra --version
 
 # Test edge cases
-kubectl exec -n ishastra ishastra-api-xxx -- /usr/local/bin/python -m pytest tests/test_scope.py -v
+kubectl exec -n ishastra ishastra-api-xxx -- /usr/local/bin/python -m pytest tests/unit/test_scope.py -v
 
 # If bug confirmed, apply hotfix or upgrade
 # See upgrade-ishastra.md

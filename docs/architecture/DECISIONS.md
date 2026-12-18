@@ -85,9 +85,8 @@ optimization and streaming helpers were fully unit-tested but had no runtime
 caller. Keeping them forced the documentation to describe behavior operators
 could not rely on, and their tests kept dead code green.
 
-**Decision.** Delete the unwired modules, their tests, and the benchmark that
-exercised them (`scripts/resource_benchmark.py`,
-`docs/benchmarks/resource-baseline.json`). Reintroduce a capability only
+**Decision.** Delete the unwired modules, their tests, and the old resource
+benchmark script and baseline file. Reintroduce a capability only
 together with its caller, configuration and tests.
 
 **Consequence.** The runtime relies on the limits that are actually enforced:

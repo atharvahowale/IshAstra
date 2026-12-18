@@ -388,6 +388,7 @@ def _run_assess(args: argparse.Namespace) -> int:
         return 0 if not job.findings else 1
     if job.state is jobs_module.JobState.FAILED:
         if job.error and "out_of_scope" in job.error:
+            print(f"assessment failed: {job.error}", file=sys.stderr)
             return 2
         print(f"assessment failed: {job.error}", file=sys.stderr)
         return 3
@@ -802,6 +803,7 @@ def _run_evidence(args: argparse.Namespace) -> int:
 
     if job.state is jobs_module.JobState.FAILED:
         if job.error and "out_of_scope" in job.error:
+            print(f"assessment failed: {job.error}", file=sys.stderr)
             return 2
         print(f"assessment failed: {job.error}", file=sys.stderr)
         return 3

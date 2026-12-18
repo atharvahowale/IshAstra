@@ -256,10 +256,10 @@ curl -X POST http://ishastra.example.com/api/assess \
 kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/pytest tests/ -v --tb=short -x
 
 # Key test categories
-kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/pytest tests/test_scope.py -v
-kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/pytest tests/test_jobs.py -v
-kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/pytest tests/test_adapters.py -v
-kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/pytest tests/test_api.py -v
+kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/pytest tests/unit/test_scope.py -v
+kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/pytest tests/unit/test_job_transitions.py -v
+kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/pytest tests/unit/test_adapters.py -v
+kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/pytest tests/test_api_routes.py -v
 ```
 
 ### 4. Monitoring Verification

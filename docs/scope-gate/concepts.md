@@ -1,390 +1,105 @@
-# Scope Gate Concepts
+# Scope Gate concepts
 
-Core concepts and mental models for IshAstra's authorization engine.
+IshAstra enforces explicit authorization on every outbound target. The default
+is deny.
 
-## The Problem: Implicit Trust
+## The problem
 
-Traditional security scanners operate on **implicit trust**:
+A scanner that connects before checking authorization can reach internal
+services, cloud metadata, or another tenant's systems. It can also lose the
+evidence of who authorized the scan.
 
-```
-Scanner → Target (No validation)
-```
+## The rule
 
-They connect first, ask questions later. This creates:
-- **SSRF vulnerabilities**: Scanner becomes attack vector
-- **Data exfiltration**: Scanner accesses internal services
-- **Compliance gaps**: No audit trail of what was authorized
-- **Multi-tenant risk**: One tenant's scan affects another
+Every adapter asks the gate before it connects. The gate checks:
 
-## The Solution: Explicit Authorization
+1. **Target syntax and host policy.** Scheme must be `http` or `https`. The host
+   must match `include` and must not match `exclude`. Ambiguous URLs are
+   refused: credentials, backslashes, percent-encoded hosts, control
+   characters, and invalid hostnames.
+2. **Port and scope state.** The port must be allowed. The scope must be valid:
+   not expired, not revoked, and inside `rules_of_engagement.testing_hours` when
+   configured.
+3. **DNS and address policy.** Resolve the host and check every returned
+   address. A host is denied if any address fails.
+   - Special-use addresses are denied unless `authorized_networks` explicitly
+     covers them.
+   - When `authorized_networks` is set, every address must fall inside one of
+     its CIDRs.
+   - When `allowed_asns` or `allowed_countries` is set, the lookup must answer
+     and the answer must be allowed. Missing data denies.
+4. **Pinned destination.** The gate returns one `Destination` with `scheme`,
+   `host`, `port`, and `ip`. Adapters connect to that IP and port and keep the
+   original host for the `Host` header, TLS SNI, and certificate checks.
 
-IshAstra Scope Gate enforces **explicit authorization** — default-deny for every connection:
+## DNS rebinding
 
-```
-Worker → Scope Gate → Target
-       (Validates)   (Only if allowed)
-```
-
-Every outbound connection must be **explicitly authorized** by policy before a single packet leaves.
-
-## Three-Layer Defense
-
-### Layer 1: Syntactic Validation (No Network)
-
-Validates URL structure without DNS resolution.
-
-| Check | Purpose |
-|-------|---------|
-| Scheme | Only `http`/`https` allowed |
-| Host format | Valid hostname or IP literal |
-| Port range | 1-65535, against allowlist |
-| Host allowlist | `include_hosts` / `exclude_hosts` |
-| Path/Query | No validation (pass-through) |
-
-**Key insight**: Fast, stateless, zero network I/O. Catches 90% of misconfigurations instantly.
-
-### Layer 2: Semantic Validation (DNS + Policy)
-
-Resolves hostname and validates **every** resolved IP against policy.
-
-| Check | Purpose |
-|-------|---------|
-| DNS Resolution | A/AAAA records, timeout handling |
-| IP Allowlist | Every IP must match `authorized_networks` CIDR |
-| Special-Use Detection | Loopback, link-local, private, multicast, documentation |
-| Empty Resolution | NXDOMAIN → DENY |
-
-**Key insight**: Validates ALL resolved IPs, not just the first. This is the DNS rebinding protection.
-
-### Layer 3: Pinning (Immutable Destination)
-
-Returns a single `Destination` object that adapters MUST use.
-
-| Property | Purpose |
-|----------|---------|
-| `ip` | Pinned IP address (validated at Layer 2) |
-| `host` | Original hostname (for SNI, Host header) |
-| `port` | Validated port |
-| `scheme` | http/https |
-| `resolved_at` | Timestamp for TTL tracking |
-| `ttl` | Remaining cache time |
-
-**Key insight**: Adapters connect to `ip:port` but send `Host: host` header. TLS validates against `host`, not `ip`.
-
-## Default-Deny Philosophy
+The gate resolves once and validates every address before returning a pinned
+destination.
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    Authorization Model                       │
-├─────────────────────────────────────────────────────────────┤
-│                                                              │
-│  Traditional:    ALLOW by default, DENY exceptions          │
-│  IshAstra:          DENY by default, ALLOW explicit            │
-│                                                              │
-│  ┌─────────────────────────────────────────────────────┐   │
-│  │  authorized_networks = ["10.0.0.0/8"]               │   │
-│  │  → 10.0.0.1: ALLOWED                                │   │
-│  │  → 192.168.1.1: DENIED (not in list)                │   │
-│  │  → 127.0.0.1: DENIED (special-use, not in list)     │   │
-│  │  → 8.8.8.8: DENIED (not in list)                    │   │
-│  └─────────────────────────────────────────────────────┘   │
-│                                                              │
-└─────────────────────────────────────────────────────────────┘
+example.com resolves to [10.0.0.1, 169.254.169.254, 127.0.0.1]
+Authorized networks: 10.0.0.0/8
+10.0.0.1       -> allowed by network
+169.254.169.254 -> denied (special-use, not authorized)
+Result: the whole host is denied
 ```
 
-**Why default-deny?**
-- **Fail-safe**: Misconfiguration = blocked, not exposed
-- **Auditability**: Every ALLOW is explicit in policy
-- **Compliance**: Matches zero-trust architectures
-- **Multi-tenant**: Tenant A cannot scan Tenant B's networks
+The adapter then connects to the pinned IP, not to a fresh DNS answer.
 
-## Special-Use Address Protection
+## Special-use addresses
 
-RFC 5735, 6598, 6890 define special-use addresses that are **denied by default** unless explicitly authorized.
+Loopback, private, link-local, multicast, unspecified, reserved, and IPv6
+transition addresses that embed a special-use IPv4 address are denied unless
+their network is listed in `authorized_networks`.
 
-| Category | IPv4 | IPv6 | Risk |
-|----------|------|------|------|
-| Loopback | 127.0.0.0/8 | ::1/128 | Local service access |
-| Link-Local | 169.254.0.0/16 | fe80::/10 | Metadata services (AWS/GCP/Azure) |
-| Private | 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 | fc00::/7 | Internal network access |
-| Multicast | 224.0.0.0/4 | ff00::/8 | Network disruption |
-| Documentation | 192.0.2.0/24, etc. | 2001:db8::/32 | Test addresses |
-| IPv6 Transition | ::ffff:0:0/96, 2002::/16 | — | Tunneling attacks |
+See [Policies](policies.md) for examples.
 
-**To allow**: Explicitly add to `authorized_networks`:
-```json
-{
-  "authorized_networks": ["10.0.0.0/8", "169.254.169.254/32"]
-}
-```
+## Multiple scopes in one process
 
-## DNS Rebinding Protection
-
-### The Attack
-
-```
-Attacker controls example.com DNS:
-  T=0:   example.com → 10.0.0.1 (authorized internal IP)
-  T=60:  example.com → 169.254.169.254 (AWS metadata)
-  T=120: example.com → 127.0.0.1 (local service)
-
-Traditional scanner: Resolves once, caches, connects to changing IPs
-```
-
-### IshAstra Defense
-
-```
-IshAstra resolves ONCE at Layer 2:
-  1. Resolve example.com → [10.0.0.1, 169.254.169.254, 127.0.0.1]
-  2. Validate EVERY IP against authorized_networks
-  3. 169.254.169.254 → DENY (link-local, not authorized)
-  4. 127.0.0.1 → DENY (loopback, not authorized)
-  5. RESULT: ENTIRE HOST DENIED
-
-No partial authorization. All IPs must pass.
-```
-
-### Pinning at Layer 3
-
-```
-Layer 3 returns single Destination:
-  Destination(scheme="https", host="example.com", port=443, ip="10.0.0.1")
-
-Adapter MUST:
-  1. Connect to 10.0.0.1:443
-  2. Send Host: example.com
-  3. Verify TLS cert for example.com (not 10.0.0.1)
-  4. Re-validate before each new connection
-```
-
-## Multi-Tenancy: ContextVar Isolation
-
-### The Problem
-
-```
-Worker Process
-  ├── Task A (Tenant 1) → Scope: 10.0.0.0/8
-  └── Task B (Tenant 2) → Scope: 192.168.0.0/16
-
-If scope stored in global variable → LEAKAGE
-```
-
-### The Solution: ContextVar
+The engine supports a global scope for one-organization deployments and bound
+scopes for individual tasks. Use `scope.bound(scope)` around a job:
 
 ```python
-import contextvars
+from ishastra.security.authorization.scope import ScopeGate, bound
 
-_current_scope: contextvars.ContextVar[ScopeDocument | None] = contextvars.ContextVar(
-    "_current_scope", default=None
-)
-
-
-class ScopeContext:
-    def __init__(self, scope: ScopeDocument):
-        self.scope = scope
-        self.token = None
-
-    def __enter__(self):
-        self.token = _current_scope.set(self.scope)
-        return self
-
-    def __exit__(self, *args):
-        _current_scope.reset(self.token)
-
-
-# Usage - automatic isolation
-async def run_task(task: Task):
-    with ScopeContext(task.scope):
-        # All ScopeGate calls in this task use THIS scope
-        for target in task.targets:
-            dest = await gate.validate_outbound(target)
-            await adapter.run(dest)
+with bound(scope):
+    result = ScopeGate.validate_outbound(target, scope)
 ```
 
-**Guarantees**:
-- Task-local (async-safe)
-- Automatic cleanup (even on exception)
-- No global state
-- Testable with `ScopeContext(test_scope)`
+`bound` stores the scope in a `ContextVar`, not a global variable. A task cannot
+read another task's bound scope. Always use the context manager so the scope is
+restored on exceptions.
 
-## Observer Pattern: IshAstra Proof
+For the process-wide policy, use `scope.configure()` or `scope.load()`.
 
-Every gate decision generates a receipt for the audit chain.
+## Gate observer
 
-```
-CheckContext → GateObserver → GateReceipt (signed)
-```
+The gate emits one event for each decision through a callback registered with
+`scope.set_observer()`. The callback receives the target URL, denial code, and
+reason. The proof and audit layers use this hook to record decisions. There is
+no built-in receipt signer inside `scope.py`.
 
-### CheckContext
+## Denials
 
-```python
-@dataclass
-class CheckContext:
-    task_id: str  # Unique task identifier
-    scope_id: str  # Scope document ID
-    url: str  # Original URL
-    layer: int  # 1, 2, or 3
-    timestamp: float  # Unix timestamp
-    metadata: dict  # Custom fields (IPs, destination, etc.)
-```
+A denied target returns `ValidationResult(allowed=False, denial_code=...,
+reason=...)`. Common denial codes are:
 
-### Built-in Observer
+- `out_of_scope`: host, port, address, ASN, or country not allowed.
+- `resolution_failed`: DNS timeout or no answer.
+- `policy_unavailable`: required ASN/country data, or optional JIT policy
+  service, is missing or failed.
+- `roe_violation`: outside configured testing hours.
 
-```python
-class IshAstraProofObserver:
-    def on_check(self, ctx: CheckContext, result: AuthResult):
-        receipt = GateReceipt(
-            task_id=ctx.task_id,
-            scope_id=ctx.scope_id,
-            url=ctx.url,
-            layer=ctx.layer,
-            decision=result.decision,
-            reason=result.reason,
-            timestamp=ctx.timestamp,
-            # ... more fields
-        )
-        receipt.signature = signer.sign(receipt.to_bytes())
-        storage.append(receipt)
-```
+## Model checking
 
-### Chain Structure
-
-```
-Grant Receipt (Scope signed)
-    │
-    ├── Gate Receipt (Layer 1: ALLOW)
-    ├── Gate Receipt (Layer 2: ALLOW - all IPs authorized)
-    ├── Gate Receipt (Layer 3: Pinned destination)
-    │
-    ▼
-Proof Receipt (Aggregated + Merkle root)
-    │
-    ▼
-Verify Receipt (Offline verification)
-```
-
-## TLA+ Formal Verification
-
-Scope Gate logic model-checked in TLA+ with 6 invariants over 21.4M states (`docs/tla/model-check-results.txt`). This checks a bounded spec model, not every production code path.
-
-| Invariant | Guarantees |
-|-----------|------------|
-| `DefaultDenyInvariant` | No connection without explicit authorization |
-| `PinningInvariant` | Layer 3 IP always from Layer 2 authorized set |
-| `NoRebindingInvariant` | Same host → same pinned IP within TTL |
-| `IsolationInvariant` | Scope A decisions never affect Scope B |
-| `RevocationFreshnessInvariant` | Revoked scopes rejected within 24h |
-| `BreakGlassInvariant` | Emergency access requires dual approval |
-
-```bash
-# Run verification
-cd docs/tla
-tlc -config JudgeAddresses.cfg JudgeAddresses.tla
-```
-
-## Scope Document (Policy as Code)
-
-```json
-{
-  "version": 2,
-  "metadata": {
-    "name": "Production Assessment",
-    "owner": "security@example.com",
-    "created": "2024-01-15T10:00:00Z",
-    "expires": "2024-07-15T10:00:00Z"
-  },
-  "authorized_networks": [
-    "10.0.0.0/8",
-    "192.168.0.0/16",
-    "2001:db8::/32"
-  ],
-  "include_hosts": [
-    "api.example.com",
-    "*.internal.example.com"
-  ],
-  "exclude_hosts": [
-    "admin.example.com"
-  ],
-  "allowed_ports": [80, 443, 8080, 8443],
-  "dns_resolver": "system",
-  "dns_timeout": 5,
-  "break_glass": {
-    "enabled": true,
-    "approvers": ["security-lead@example.com", "cto@example.com"],
-    "max_duration": "4h"
-  }
-}
-```
-
-## Decision Flow
-
-```
-                    ┌─────────────────┐
-                    │  validate()     │
-                    └────────┬────────┘
-                             │
-                             ▼
-                    ┌─────────────────┐
-                    │  Layer 1 Check  │
-                    │  (URL/Host)     │
-                    └────────┬────────┘
-                             │
-              ┌──────────────┼──────────────┐
-              ▼              ▼              ▼
-         ┌─────────┐   ┌─────────┐    ┌─────────┐
-         │  DENY   │   │  ALLOW  │    │ DEFER   │
-         │ (Final) │   │ (Final)*│    │ (Layer 2)│
-         └─────────┘   └─────────┘    └────┬────┘
-                                           │
-                                           ▼
-                                  ┌─────────────────┐
-                                  │  Layer 2 Check  │
-                                  │  (DNS/IP)       │
-                                  └────────┬────────┘
-                                           │
-                          ┌────────────────┼────────────────┐
-                          ▼                ▼                ▼
-                     ┌─────────┐      ┌─────────┐      ┌─────────┐
-                     │  DENY   │      │  ALLOW  │      │ DEFER   │
-                     │ (Final) │      │ (Final)*│      │ (Layer 3)│
-                     └─────────┘      └─────────┘      └────┬────┘
-                                                             │
-                                                             ▼
-                                                    ┌─────────────────┐
-                                                    │  Layer 3 Check  │
-                                                    │  (Pinning)      │
-                                                    └────────┬────────┘
-                                                             │
-                                                      ┌──────┴──────┐
-                                                      ▼             ▼
-                                                 ┌─────────┐ ┌─────────┐
-                                                 │  DENY   │ │  ALLOW  │
-                                                 │ (Final) │ │ + Pinned│
-                                                 └─────────┘ └────┬────┘
-                                                                  │
-                                                                  ▼
-                                                         ┌─────────────────┐
-                                                         │  Observer       │
-                                                         │  (Receipt)      │
-                                                         └─────────────────┘
-
-* ALLOW at Layer 1/2 only if no authorized_networks defined
-  If authorized_networks defined, must pass Layer 2
-```
-
-## Performance Characteristics
-
-| Operation | Latency (p99) | Throughput |
-|-----------|---------------|------------|
-| Layer 1 only | < 0.1ms | 12,000 ops/s |
-| Layer 1+2 (cached) | < 0.5ms | 11,000 ops/s |
-| Layer 1+2+3 | < 1ms | 10,000 ops/s |
-| DNS Resolution | ~50ms | 20 ops/s |
+The address decision is specified and checked in TLA+; see
+[TLA+ verification](tla-verification.md). The model checks the policy core. It
+does not prove the whole application.
 
 ## Related
 
-- [Configuration](../scope-gate/configuration.md)
-- [Policies](../scope-gate/policies.md)
-- [Break Glass](../scope-gate/break-glass.md)
-- [TLA+ Verification](../scope-gate/tla-verification.md)
-- [Architecture: Scope Gate](../architecture/scope-gate.md)
+- [Configuration](configuration.md)
+- [Policies](policies.md)
+- [Break Glass](break-glass.md)
+- [TLA+ Verification](tla-verification.md)

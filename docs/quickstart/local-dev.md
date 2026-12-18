@@ -1,151 +1,96 @@
-# Local Development with Docker Compose
+# Local development with Docker Compose
 
-## Quick Start
+This page shows how to run the root development stack. For the supported
+single-host PostgreSQL deployment baseline, use the
+[single-host runbook](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md) instead.
+
+## Start the development stack
+
+The root `docker-compose.yml` starts PostgreSQL, Redis, migrations, the API,
+the egress gateway, Prometheus, Grafana, Jaeger, Alertmanager, nginx, and
+optional Keycloak and firewall profiles. It bind-mounts source and example
+scopes/JWKS keys. Do not expose it to the internet.
+
+Create `.env` in the repository root with the values Compose requires:
 
 ```bash
-git clone https://github.com/hacker-194/IshAstra
-cd ishastra
-docker-compose up -d
+cat > .env <<'EOF'
+POSTGRES_PASSWORD=replace-with-a-long-random-value
+ISHASTRA_APP_PASSWORD=replace-with-another-long-random-value
+ISHASTRA_API_KEY=replace-with-an-api-key
+ISHASTRA_AUDIT_HMAC_KEY=replace-with-an-hmac-key
+ISHASTRA_ENCRYPTION_KEY=replace-with-an-encryption-key
+GRAFANA_PASSWORD=replace-with-a-grafana-password
+KEYCLOAK_ADMIN_PASSWORD=replace-with-a-keycloak-password
+EOF
+chmod 600 .env
+```
+
+Generate each value with `openssl rand -hex 32` or `openssl rand -base64 32`.
+Do not reuse the database owner password as the application password.
+
+The stack mounts `examples/scopes` and `examples/jwks`. `examples/scopes/default.json`
+is a permissive example for local development only. Replace it with a narrow,
+signed scope before scanning real systems.
+
+Start the stack:
+
+```bash
+docker compose up -d --build
+docker compose ps
+curl -fsS http://127.0.0.1:8000/api/health
+curl -fsS http://127.0.0.1:8000/api/ready
 ```
 
 ## Services
 
-| Service | URL | Credentials |
-|---------|-----|-------------|
-| IshAstra API | http://localhost:8000 | API key from `.env` |
-| Grafana | http://localhost:3000 | admin / admin |
-| Prometheus | http://localhost:9090 | — |
-| PostgreSQL | localhost:5432 | ishastra / ishastra |
-| Redis | localhost:6379 | — |
+| Service | Address | Notes |
+| --- | --- | --- |
+| IshAstra API | http://127.0.0.1:8000 | Use `ISHASTRA_API_KEY` |
+| Prometheus | http://127.0.0.1:9090 | Scrapes `/api/metrics` with a token |
+| Grafana | http://127.0.0.1:3000 | User `admin`, password `GRAFANA_PASSWORD` |
+| Jaeger | http://127.0.0.1:16686 | Trace UI |
+| Alertmanager | http://127.0.0.1:9093 | Local notifications |
+| PostgreSQL | 127.0.0.1:5432 | User `ishastra`, database `ishastra` |
+| Redis | 127.0.0.1:6379 | Shared rate-limit store |
+| nginx | ports 80 and 443 | Reverse proxy |
 
-## Environment Variables
-
-Set the required values in `.env` at the repository root.
-
-Key variables:
-```env
-# API
-ISHASTRA_API_KEY=dev-key-change-in-production
-ISHASTRA_SECRET_KEY=dev-secret-change-in-production
-
-# Database
-DATABASE_URL=postgresql://ishastra:ishastra@localhost:5432/ishastra
-REDIS_URL=redis://localhost:6379/0
-
-# Scope Gate
-ISHASTRA_SCOPE_DOC_PATH=scope.example.json
-
-# Logging
-LOG_LEVEL=DEBUG
-```
-
-## Development Workflow
-
-### Run Tests
-```bash
-# Unit tests
-pytest tests/unit/ -v
-
-# Integration tests
-pytest tests/integration/ -v
-
-# With coverage
-pytest tests/ --cov=src/ishastra --cov-report=html
-```
-
-### Code Quality
-```bash
-# Lint
-ruff check src/ tests/
-
-# Type check
-mypy src/
-
-# Format
-ruff format src/ tests/
-```
-
-### Pre-commit Hooks
-```bash
-pre-commit install
-pre-commit run --all-files
-```
-
-## Hot Reload
-
-The Docker Compose setup mounts source code for hot reload:
-```yaml
-volumes:
-  - ./src:/app/src
-```
-
-Changes to Python files auto-reload the API.
-
-## Debugging
-
-### VS Code Debug Config
-```json
-{
-  "name": "IshAstra API",
-  "type": "python",
-  "request": "attach",
-  "connect": {"host": "localhost", "port": 5678},
-  "pathMappings": [{"localRoot": "${workspaceFolder}/src", "remoteRoot": "/app/src"}]
-}
-```
-
-### Add Breakpoint in Code
-```python
-import debugpy
-
-debugpy.listen(("0.0.0.0", 5678))
-debugpy.wait_for_client()  # Blocks until debugger attaches
-```
-
-## Database Migrations
+## Run from source without Compose
 
 ```bash
-# Create migration
-# Edit src/ishastra/core/store.py (MIGRATIONS / MIGRATIONS_PG) and bump schema_version.
-
-# Apply migrations
-# The store applies the schema chain at startup.
-
-# Rollback
-# Forward-only schema: restore a backup to roll back.
+python3 -m venv .venv && . .venv/bin/activate
+pip install -c constraints.txt -e ".[test]"
+ishastra demo
 ```
 
-## Custom Scope Document
+`ishastra demo` creates a signed localhost-only scope, a fresh API key, and a
+SQLite database under `.ishastra-demo/`. It does not reach outside that scope.
+
+## Tests and checks
 
 ```bash
-# Use your own scope
-cp scope.example.json scope.json
-# Edit scope.json
-docker compose restart scope-gate
+pytest -q --no-cov tests/
+ruff check src scripts tests
+ruff format --check src scripts tests
+mypy src/ishastra
 ```
 
-## Troubleshooting
+PostgreSQL tests are skipped unless `ISHASTRA_TEST_PG_DSN` is set. End-to-end
+tests are skipped unless `ISHASTRA_E2E_BASE_URL` is set. CI runs both.
 
-### Port Conflicts
+## Database migrations
+
+Schema changes live in `src/ishastra/core/store.py` migrations. Run:
+
 ```bash
-# Check what's using ports
-lsof -i :8000 -i :3000 -i :5432 -i :6379
-
-# Change ports in docker-compose.yml
+ishastra migrate
 ```
 
-### Database Connection Issues
-```bash
-# Check PostgreSQL logs
-docker-compose logs postgres
+The migration command creates or upgrades the schema. For the Compose stack,
+the one-shot `migrate` service runs before the API starts.
 
-# Reset database
-docker-compose down -v
-docker-compose up -d
-```
+## Related
 
-### Permission Errors
-```bash
-# Fix file permissions
-sudo chown -R $USER:$USER .
-```
+- [Docker Compose deployments](../deployment/docker-compose.md)
+- [Quick Start](overview.md)
+- [Production deployment](production.md)

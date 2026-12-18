@@ -41,8 +41,8 @@ This document records material product claims and their verification status. It 
 | Tamper-evident HMAC audit chain | VERIFIED | `src/ishastra/audit.py`, `tests/unit/test_audit.py` |
 | Signed evidence bundles (Ed25519 manifest, SHA-256 pinned) | VERIFIED | `src/ishastra/core/bundle.py`, `tests/unit/test_bundle.py` |
 | Offline verification (`ishastra bundle --verify`, `ishastra evidence-verify`) | VERIFIED | CLI commands implemented and tested |
-| SARIF export with normalized findings | VERIFIED | `src/ishastra/core/exports.py`, `tests/unit/test_exports.py` |
-| Redaction at every boundary (findings, logs, webhooks) | VERIFIED | `src/ishastra/core/redaction.py`, `tests/unit/test_redaction.py` |
+| SARIF export with normalized findings | VERIFIED | `src/ishastra/core/exports.py`, `tests/unit/test_export.py` |
+| Redaction at every boundary (findings, logs, webhooks) | VERIFIED | `src/ishastra/core/redaction.py`, `tests/security/test_redaction_fuzzing.py` |
 
 ### 3. Infrastructure and Deployment
 
@@ -61,7 +61,7 @@ This document records material product claims and their verification status. It 
 | Organization schema creation | VERIFIED | Core database migrations create `organizations`, `teams`, and `memberships` before the restricted runtime role starts; covered by the `migrate` CLI test |
 | Assessments scoped to an organization workspace | VERIFIED | `jobs.org_id` (migration 31 SQLite / 35 PostgreSQL), `store.list_jobs(org_ids=…)`, `tests/unit/test_org_workspace.py` |
 | Membership roles gate organization writes | VERIFIED | `require_org_job_access()` — `viewer`/`team_member` read-only, `org_member`+ may write, submitter always allowed; same test file |
-| Multi-tenant API isolation (RLS) | VERIFIED | `src/ishastra/api/middleware.py:RLSTenantMiddleware`, `src/ishastra/core/pg_rls.py`. `tests/test_rls.py` integration tests run in CI `test-multi-tenant` job with PostgreSQL service. |
+| Multi-tenant API isolation (RLS) | VERIFIED | `src/ishastra/api/middleware/rls.py:RLSTenantMiddleware`, `src/ishastra/core/pg_rls.py`. `tests/test_rls.py` integration tests run in CI `test-multi-tenant` job with PostgreSQL service. |
 | Free-tier Oracle Cloud deployment | PARTIAL | `scripts/bootstrap-free.sh` exists but not tested in CI. ARM architecture not validated in CI. |
 
 ### 4. Formal Verification
@@ -116,7 +116,7 @@ This document records material product claims and their verification status. It 
 | Claim | Status | Evidence |
 |-------|--------|----------|
 | Bounded queues with backpressure | VERIFIED | `Worker` uses `queue.Queue(maxsize=N)` and raises `AssessmentQueueFull` on overflow |
-| Durable queue survives restart | VERIFIED | `sqlite_queue.py` (WAL) and `pg_queue.py` (`FOR UPDATE SKIP LOCKED`, visibility timeout, retries); `tests/unit/test_pg_queue.py` |
+| Durable queue survives restart | VERIFIED | `sqlite_queue.py` (WAL) and `pg_queue.py` (`FOR UPDATE SKIP LOCKED`, visibility timeout, retries); `tests/integration/test_pg_queue.py` |
 | Per-worker memory soft limit | PARTIAL | `Worker._maybe_check_memory()` samples **current** RSS (from `/proc/self/statm` on Linux) every 25 jobs, warns once and collects garbage above `ISHASTRA_WORKER_MEMORY_MB`. It does not hard-cap or kill work: the hard ceiling is the container or systemd memory limit |
 | HTTP response size limits | VERIFIED | `ISHASTRA_MAX_BODY_BYTES` config, enforced in API middleware |
 | Scanner output limits | VERIFIED | Truncation with warnings when output exceeds thresholds |

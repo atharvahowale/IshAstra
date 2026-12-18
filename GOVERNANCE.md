@@ -252,7 +252,7 @@ Mitigations:
 | GitHub Discussions | Design proposals, Q&A, community support | Public |
 | Security Advisories | Vulnerability reports (private) | Maintainers only |
 | Maintainer meetings | Quarterly planning, retrospectives | Maintainers (notes public) |
-| Discord/Slack | Real-time chat (if established) | Public (TBD) |
+| Discord/Slack | Real-time chat | Not established |
 
 ---
 

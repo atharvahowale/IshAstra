@@ -1,70 +1,80 @@
-# Runbook: High Scope Gate Denial Rate
+# Runbook: high Scope Gate denial rate
 
-**Alert**: `IshAstraScopeGateDenialsHigh`
-**Severity**: Warning
-**Team**: Platform
+**Alert:** high rate of `ishastra_scope_gate_decisions_total{decision="blocked"}`
+**Severity:** Warning
+**Owner:** Platform
 
 ## Symptoms
 
-- `rate(scope_gate_denials_total[5m]) > 10`
-- Assessments failing with "Target not authorized by scope"
-- Increased 422 Unprocessable Entity responses
+- Assessments fail with `out_of_scope`, `resolution_failed`,
+  `policy_unavailable`, or `roe_violation`.
+- The API returns HTTP 422 for a target.
+- `ishastra_scope_gate_decisions_total{decision="blocked"}` rises.
 
-## Investigation Steps
+## Investigate
 
-### 1. Check Denial Breakdown
-
-```bash
-# By layer
-kubectl exec -n ishastra-system deploy/ishastra-api -- curl -s localhost:8000/metrics | grep scope_gate_layer
-
-# By scope
-kubectl exec -n ishastra-system deploy/ishastra-api -- curl -s localhost:8000/metrics | grep scope_gate_denials | sort -k2 -nr | head -20
-```
-
-### 2. Check Recent Assessment Failures
+### 1. Check the decision metric by reason
 
 ```bash
-kubectl logs -n ishastra-system -l app=ishastra-worker --tail=500 | grep -i "denied\|scope_gate" | head -20
+kubectl exec -n ishastra-system deploy/ishastra-api -- \
+  curl -fsS -H "Authorization: Bearer $ISHASTRA_API_KEY" \
+  localhost:8000/api/metrics | grep ishastra_scope_gate_decisions_total
 ```
 
-### 3. Verify Scope Configuration
+The metric labels are `decision`, `reason`, and `tenant`.
+
+### 2. Check the active scope
 
 ```bash
-# List active scopes
-ishastra scope list --status active
-
-# Show the active policy the caller is judged against
-curl -s http://localhost:8000/api/scope -H "Authorization: Bearer $KEY"
-
-# Test specific target
-ishastra scope test --scope scope_prod_001 --url https://target.example.com
+curl -fsS -H "Authorization: Bearer $ISHASTRA_API_KEY" \
+  http://localhost:8000/api/scope
 ```
 
-## Common Causes & Fixes
+The response shows the policy the caller is judged against. If
+`configured` is false, add or repair a scope and restart the API.
 
-| Cause | Diagnosis | Fix |
-|-------|-----------|-----|
-| Misconfigured CIDR | Layer 2 denials, IP not in authorized_networks | Update scope authorized_networks |
-| Host not in include_hosts | Layer 1 denials, host suffix mismatch | Add host to include_hosts or fix wildcard |
-| Host in exclude_hosts | Layer 1 denials, explicit block | Remove from exclude_hosts |
-| Port not allowed | Layer 1 denials, port not in allowed_ports | Add port to allowed_ports |
-| DNS resolution failure | Layer 2 denials, DNS timeout/error | Check DNS resolver config, increase timeout |
-| Expired scope | All layers, scope status != active | Activate or extend scope expiry |
+### 3. Test one target with the real gate
+
+```bash
+python - <<'PY'
+from pathlib import Path
+from ishastra.security.authorization.scope import ScopeGate, load
+
+scope = load("scope.json")
+if scope is None:
+    raise SystemExit("scope.json not found")
+result = ScopeGate.validate_outbound("https://target.example.com/", scope)
+print(result.allowed, result.denial_code, result.reason)
+PY
+```
+
+### 4. Check logs and worker state
+
+```bash
+kubectl logs -n ishastra-system -l app=ishastra-api --tail=500 | grep -i "scope\|denied" | head -40
+kubectl logs -n ishastra-system -l app=ishastra-worker --tail=500 | grep -i "denied" | head -40
+```
+
+## Common causes
+
+| Denial | Cause | Fix |
+| --- | --- | --- |
+| `out_of_scope` mentions host or include/exclude | Host not in `include`, or blocked by `exclude` | Correct the scope file and restart |
+| `out_of_scope` mentions address or network | Resolved IP is outside `authorized_networks` or is special-use | Authorize the narrow CIDR if intended |
+| `out_of_scope` mentions port | Port not in `allowed_ports` | Add the port only if authorized |
+| `out_of_scope` mentions ASN or country | Address is not in `allowed_asns` / `allowed_countries` | Check intel data and allowlists |
+| `policy_unavailable` | Missing ASN/country lookup, or `ISHASTRA_SCOPE_JIT_URL` failed | Provision `ISHASTRA_SCOPE_INTEL_FILE` or repair the JIT service |
+| `resolution_failed` | DNS timeout or no answer | Check DNS and resolver capacity |
+| `roe_violation` | Current UTC time is outside `testing_hours` | Run inside the authorized window |
+| Scope load fails with a signature or JWKS error | Scope file was changed after signing, or the JWKS does not match | Re-sign the scope and publish the correct `ISHASTRA_SCOPE_JWKS` file |
 
 ## Escalation
 
-1. **15 min**: Platform on-call
-2. **1 hour**: Security team (if production assessments affected)
-
-## Post-Incident
-
-- [ ] Document scope configuration change
-- [ ] Add test case for denied target pattern
-- [ ] Review scope change approval process
+1. Platform on-call.
+2. Security owner if a production assessment is blocked or scope is wrong.
 
 ## Related
 
-- [Scope Gate Concepts](../scope-gate/concepts.md)
-- [Scope Gate Configuration](../scope-gate/configuration.md)
+- [Scope Gate concepts](../scope-gate/concepts.md)
+- [Scope Gate configuration](../scope-gate/configuration.md)
 - [Monitoring](../deployment/monitoring.md)

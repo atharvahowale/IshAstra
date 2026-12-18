@@ -69,10 +69,10 @@ ishastra assess run \
   --output result.sarif
 ```
 
-Profiles: `web`, `web-deep`, `api`, `api-deep`, `network`. The gate is re-checked inside every adapter, and the SARIF output is written only for an authorized target.
+Profiles: `web`, `web-deep`, `api`, `api-deep`, `network`. The gate is re-checked inside every adapter. If the target is denied, the command exits with code 2 and writes an empty SARIF report; no scan packets are sent.
 
-### Verified first-assessment example
-The following command sequence exercises the full authorisation path and produces a SARIF report. It sets `ISHASTRA_ENV=production` so the server refuses placeholder keys and disables `/docs`.
+### Production-like command sequence
+This sequence uses production settings so the server refuses placeholder keys and disables `/docs`. Set the target to a host you are authorized to test.
 
 ```bash
 export ISHASTRA_ENV=production
@@ -89,12 +89,10 @@ ishastra assess run \
   --scope scope.json \
   --profile web \
   --output result.sarif
-
-# 3. Verify the signed evidence
-ihastra verify result.sarif
 ```
 
-## 5. Run the API server
+The run writes SARIF findings. To package signed evidence for an auditor, use
+`ishastra bundle` and verify it with `ishastra bundle --verify`.
 
 ## 5. Run the API server
 
@@ -110,7 +108,9 @@ In production set `ISHASTRA_ENV=production`; startup then refuses placeholder or
 ## Docker Compose
 
 ```bash
-# Set POSTGRES_PASSWORD and GRAFANA_PASSWORD in .env
+# Set POSTGRES_PASSWORD, ISHASTRA_APP_PASSWORD, ISHASTRA_API_KEY,
+# ISHASTRA_AUDIT_HMAC_KEY, ISHASTRA_ENCRYPTION_KEY, GRAFANA_PASSWORD, and
+# KEYCLOAK_ADMIN_PASSWORD in .env first
 docker compose up -d
 ```
 

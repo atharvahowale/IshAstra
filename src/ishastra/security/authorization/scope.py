@@ -1415,7 +1415,10 @@ def _signing_key_set() -> dict[str, Any] | None:
     global _signing_keys, _signing_max_age, _signing_file, _signing_file_identity
     path = _signing_file or os.environ.get("ISHASTRA_SCOPE_JWKS", "").strip()
     if path and not _signing_explicit:
-        stat = Path(path).stat()
+        try:
+            stat = Path(path).stat()
+        except OSError as exc:
+            raise ValueError(f"scope JWKS {path} cannot be read: {exc}") from None
         identity = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
         if path != _signing_file or identity != _signing_file_identity:
             _signing_keys = scope_signing.load_jwks(path)
