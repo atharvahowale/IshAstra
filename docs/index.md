@@ -39,7 +39,7 @@ The scope document is the authorization record: it lists the hosts, networks, po
 
 ```mermaid
 flowchart LR
-    API["REST API"] --> Q["Queue<br/>in-process · Redis Streams"]
+    API["REST API"] --> Q["Queue<br/>in-process · SQLite · PostgreSQL · Redis · k8s-jobs"]
     Q --> W["Assessment worker"]
     W --> G["Scope Gate<br/>3 default-deny layers"]
     G --> A["Adapters<br/>HTTP · crawler · nmap · Nuclei · SQLMap · Nikto"]
@@ -48,7 +48,7 @@ flowchart LR
 ```
 
 - **Database:** SQLite is available for local use and supervised single-process pilots. The supported production baseline is the [single-host PostgreSQL deployment runbook](https://github.com/hacker-194/IshAstra/blob/main/deploy/single-host/README.md); it does not provide HA or automatic failover.
-- **Queue:** in-process is the default (a restart loses queued jobs). Redis Streams is the durable option for multiple workers.
+- **Queue:** in-process is the default (a restart loses queued jobs). `sqlite`, `postgres`, `redis-streams`, and `k8s-jobs` are durable opt-in modes; `k8s-jobs` is experimental.
 - **TLA+ model check:** 6 invariants across 21,458,641 states in a bounded spec model. This proves the model, not every production code path.
 
 ## Deployment
@@ -77,7 +77,7 @@ flowchart LR
 
 ## Project status
 
-IshAstra is suitable for supervised use with explicit operational limits. The authorization core is model-checked and tests/security scans run in CI, but those checks are not a production security certification. Review [Production deployment](quickstart/production.md), [known limitations](operations/limitations.md), and the [threat model](https://github.com/hacker-194/IshAstra/blob/main/SECURITY.md) before relying on it for critical work.
+IshAstra is beta `4.0.2` and suitable for supervised use with explicit operational limits. The authorization core is model-checked, and tests and security scans run in CI. These checks are not a production security certification. Review [Production deployment](quickstart/production.md), [known limitations](operations/limitations.md), and the [threat model](security/threat-model.md) before relying on it for critical work.
 
 ## Community and license
 

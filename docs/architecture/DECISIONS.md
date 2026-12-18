@@ -149,5 +149,5 @@ write still raises -- with the old file intact and no partial target.
 | In-process queue loses waiting jobs on crash | Medium | Jobs re-marked failed on restart; `redis-streams` opt-in | Promote `redis-streams` after its CI job has a green history |
 | `k8s-jobs` remains experimental; PostgreSQL multi-host use is unsupported | Medium | PostgreSQL single-host path is tested; unsupported topologies are documented | Soak and failure-injection before any broader production claim |
 | No third-party security audit | High (procurement) | Internal threat model, tests, TLA+ for scope gate | External audit/pentest (out of repo scope) |
-| Package not yet on PyPI | Low | Wheel builds and smoke-tests in CI; release workflow ready | Cut a `v*` tag |
+| Package not yet on PyPI | Low | Wheel builds and smoke-tests in CI; release workflow ready; `v4.0.2` tag published on GitHub | Create the PyPI project, enable trusted publishing, set `PYPI_PUBLISH=true` |
 | Redirect/open-redirect analysis is manual | Low | Redirects never followed (ADR-002) | Optional manual checklist entry |

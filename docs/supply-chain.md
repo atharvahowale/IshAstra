@@ -1,38 +1,50 @@
 # Supply chain and release
 
-What is verified about how IshAstra is built, signed, and published — and what
-is not. All commands below were run on 2026-11-25 against the 4.0.0 release.
+This page records what is verified about how IshAstra is built, signed, and
+published, and what remains unverified.
 
 ## Versions
 
 | Source | Value |
-|---|---|
-| `pyproject.toml` | `4.0.0` |
-| Built wheel/sdist | `ishastra-4.0.0-py3-none-any.whl`, `ishastra-4.0.0.tar.gz` |
-| Installed clean venv | `ishastra.__version__ == "4.0.0"` |
+| --- | --- |
+| `pyproject.toml` | `4.0.2` |
+| Built wheel/sdist | `ishastra-4.0.2-py3-none-any.whl`, `ishastra-4.0.2.tar.gz` |
+| Installed clean venv | `ishastra.__version__ == "4.0.2"` |
 
 `ishastra.__version__` reads installed distribution metadata rather than a
 hard-coded string, so it cannot drift from the built artifact.
 
-## Reproducible build
+## Release pipeline
 
-```bash
-SOURCE_DATE_EPOCH=1700000000 python -m build --outdir /tmp/dist1
-SOURCE_DATE_EPOCH=1700000000 python -m build --outdir /tmp/dist2
-```
+`.github/workflows/release.yml` runs on a `v*` tag:
 
-| Artifact | Result |
-|---|---|
-| Wheel | **byte-identical**: `ab20544dbabe808eb1777b479ccec643cf3f8ec8eff9fcfd4c1b006ac3a8aade` in both builds |
-| sdist (extracted) | **content-identical**: `diff -r` reports no differences |
-| sdist (archive) | hash differs (`df7484…` vs `d76d64…`): gzip stores a container timestamp |
+1. Check the tag matches the package version.
+2. Run the full test suite on the tagged commit.
+3. Build sdist and wheel.
+4. Install the wheel in a clean venv and run `ishastra --version`.
+5. Generate the SPDX SBOM and `SHA256SUMS`.
+6. Sign `SHA256SUMS` with `cosign sign-blob` (keyless, OIDC).
+7. Emit a build-provenance attestation with `actions/attest-build-provenance`.
+8. Upload `dist` and publish the GitHub release.
 
-`twine check` passes for both artifacts.
+Release workflow run [50207032159](https://github.com/hacker-194/IshAstra/actions/runs/50207032159)
+passed for `v4.0.2` on 2026-12-18. The release page contains the wheel, sdist,
+SBOM, `SHA256SUMS`, and `SHA256SUMS.sigstore.json`.
 
-So the installable wheel is reproducible byte-for-byte; the sdist is
-reproducible in content but not in archive bytes. The release publishes a
-`SHA256SUMS` file over the exact artifacts it built and signed — that file, not
-a promise of identical bytes, is the verification anchor.
+The separate `publish-pypi` job uses trusted publishing (no stored API token):
+`id-token: write`, environment `pypi`, and `skip-existing: true`. It is gated by
+the repository variable `PYPI_PUBLISH == 'true'` because the PyPI project and
+trusted publisher are not configured yet. `ishastra` has not been published to
+PyPI.
+
+## Reproducible build note
+
+A local check on the 4.0.0 tree with Python 3.14 found the wheel was
+byte-identical across two `SOURCE_DATE_EPOCH` builds, while the sdist was
+content-identical but not byte-identical because gzip stores a timestamp. This
+check was not repeated for 4.0.2 and does not prove cross-interpreter identity.
+The release publishes `SHA256SUMS` over the exact artifacts it signed; that file
+is the verification anchor.
 
 ## SBOM
 
@@ -40,75 +52,29 @@ a promise of identical bytes, is the verification anchor.
 python scripts/generate_sbom.py --output dist/ishastra.spdx.json
 ```
 
-Produces SPDX-2.3 JSON. A local run reported **293 packages**. The release job
-regenerates it from the built environment. It is an environment SBOM, not a
-hermetic build-time SBOM: it describes what is installed, not a rebuild recipe.
+Produces SPDX-2.3 JSON from the installed environment. It describes what was
+installed, not a hermetic rebuild recipe.
 
-## Release pipeline
+## Workflow permissions and pinning
 
-`.github/workflows/release.yml`, triggered by a `v*` tag:
-
-1. Run the test suite on the tagged commit.
-2. Build sdist and wheel.
-3. Install the wheel in a clean venv and run `ishastra --version`.
-4. Generate the SPDX SBOM and `SHA256SUMS`.
-5. Sign `SHA256SUMS` with `cosign sign-blob` (keyless, OIDC).
-6. Emit a build-provenance attestation (`actions/attest-build-provenance`).
-7. Upload the `dist` artifact and create/update the GitHub release.
-
-The separate `publish-pypi` job uses **trusted publishing** (no stored API
-token): `id-token: write`, environment `pypi`, and `skip-existing: true`. It
-publishes the exact artifacts produced and signed by the release job.
-
-**Not verified here:** no tag-triggered release was executed during this work,
-and `ishastra` has never been published to PyPI. The workflow configuration was
-read and YAML-validated; the publish path itself remains unexercised.
-
-## Workflow permissions
-
-Eight Scorecard `TokenPermissionsID` findings were fixed by moving write scopes
-from workflow level to the single job that needs them:
-
-| Workflow | Before (top level) | Now |
-|---|---|---|
-| `security-scan.yml` | `security-events: write` | write on `security-scan` and `container-security-scan` only |
-| `scorecard.yml` | `security-events`, `id-token` write | on the `scorecard` job only |
-| `codeql.yml` | `security-events: write` | on the `analyze` job only |
-| `ishastra-scan.yml` | `security-events: write` | on the `assess` job only |
-| `assess.yml` | `security-events: write` | removed — the workflow uploads an artifact, not SARIF |
-| `nuclei-template-refresh.yml` | `packages: write` | on the `build` job only |
-| `release.yml` | `contents`, `id-token`, `attestations` write | on the `release` job only; publish job keeps `id-token` |
-| `docker-security.yml` | already job-scoped | unchanged |
-
-All workflow YAML parses after the edits.
-
-## Pinning
-
-- Every `uses:` action is pinned to a commit SHA with a version comment; a scan
-  for `@vN` references finds none.
-- Both Docker stages are now pinned to the `python:3.12-slim` manifest digest
-  `sha256:191083cd…f51b4b`.
-- The remaining Scorecard `PinnedDependenciesID` findings are `pip install`,
-  `curl | sh`, and container-image pulls without hashes. `constraints.txt`
-  pins every direct dependency to an exact version and documents why a
-  platform-specific hash lock is not used. Hash-pinning the CI downloads is not
-  done in this phase.
+- Every `uses:` action is pinned to a commit SHA with a version comment.
+- Both Docker stages are pinned to a `python:3.12-slim` manifest digest.
+- `constraints.txt` pins direct dependencies to exact versions.
+- Scorecard `PinnedDependenciesID` flags unpinned `pip install` commands and
+  image pulls in workflows. These 40 findings were reviewed and dismissed as
+  accepted CI-tooling risk on 2026-12-18.
+- Repository alerts snapshot: 0 open code-scanning alerts, 0 Dependabot alerts,
+  0 secret-scanning alerts. See [alert triage](security/alert-triage.md).
 
 ## Container CVE
 
-The pinned base still shipped `libzstd1 1.5.7+dfsg-1`, affected by
-`CVE-2026-124851`. A one-off container check confirmed that
-`apt-get install libzstd1` from the image's own archive upgrades it to
-`1.5.7+dfsg-1+deb13u1`, so `libzstd1` was added to the runtime stage's install
-list. A local `docker build --target runtime` was then run: the resulting image
-reports `libzstd1 1.5.7+dfsg-1+deb13u1` and `ishastra --version` prints
-`ishastra 4.0.0`. The CI-published image still has to be rebuilt for the
-alert to close.
+The runtime image bundles pinned scanner versions, including `nuclei` v3.11.1,
+which is the latest upstream release at this time. Go dependency CVEs compiled
+into the `nuclei` binary are accepted in `.trivyignore.yaml` until 2027-05-01.
+They are listed in [alert triage](security/alert-triage.md).
 
 ## Limits
 
-- The local reproducibility check ran on Python 3.14.4; the release builds on
-  3.12. Cross-interpreter byte-identity is not claimed.
-- Cosign and the provenance attestation were not executed locally (no release
-  run, no OIDC identity).
-- No Postgres/Redis services are involved in these checks.
+- No third-party security audit has reviewed the build or runtime images.
+- PyPI publication is configured but not enabled.
+- No multi-architecture image build is tested on a non-Linux host.

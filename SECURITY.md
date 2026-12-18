@@ -94,7 +94,7 @@ These are stated so nobody builds against guarantees that do not exist. The full
   short-lived, job-bound capability tokens so the gateway admits target
   traffic. Other deployment types need independently verified egress controls.
   Tools are not sandboxed per job.
-- **Limited performance evidence.** A one-hour paced single-host CI soak is recorded in [`docs/reliability.md`](docs/reliability.md). The separate 100-VU Locust soak and multi-node performance tests have not run; there is no general capacity commitment.
+- **Limited performance evidence.** A one-hour paced single-host CI soak is recorded in [`docs/reliability.md`](docs/reliability.md). A 100-VU Locust soak runs in CI on `main` and tags; its harness was fixed on 2026-12-18. Multi-node performance tests do not exist, so there is no general capacity commitment.
 - **k8s-jobs queue is experimental.** Integration tests exist but are skipped without a cluster. Not the default queue mode.
 - **Redis Streams is not an HA guarantee.** Functional queue tests exist, but no multi-host failover or production throughput guarantee is established. See [`docs/reliability.md`](docs/reliability.md).
 - **Not on PyPI yet.** Install from the repository or build the wheel.

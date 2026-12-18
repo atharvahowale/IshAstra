@@ -12,7 +12,7 @@ person, an account, or a contract; no code change can finish it.
 |------|--------|-----------------------|
 | Test suite | Done | CI runs the SQLite and PostgreSQL suites; local focused suites and the 14-test kind integration subset passed on 2026-12-16 (E2E needs a running API) |
 | PostgreSQL suites | Done | CI runs RLS, queue, job-transition, verifier-read-only, and failover tests against PostgreSQL; local kind PostgreSQL 18 verified app-role and migration hooks |
-| Lint, format, types | Done | `ruff check`, `ruff format --check`, `mypy src/` passed on 2026-12-17 |
+| Lint, format, types | Done | `ruff check`, `ruff format --check`, `mypy src/` passed on 2026-12-18 |
 | Wheel builds and installs | Done | `python -m build --wheel`; install in a clean environment; `ishastra --version` |
 | Static assets ship in the wheel | Done | `design-tokens.css`, `app.js`, and scope schema are inside the wheel |
 | Container image and SBOM | Done | CI `docker`, `cosign-sign`, and `sbom` jobs |
@@ -21,7 +21,7 @@ person, an account, or a contract; no code change can finish it.
 | PyPI publication | Owner | Create the PyPI project, enable trusted publishing for workflow `release.yml` and environment `pypi`, set repository variable `PYPI_PUBLISH=true`, then re-run the tag workflow |
 | Published container image/tag | Done | Publish Image workflow succeeded for `v4.0.2`; `ghcr.io/hacker-194/ishastra-platform:4.0.2` and `:latest` return HTTP 200 with a multi-arch manifest (`amd64`, `arm64`) on 2026-12-18 |
 | Public CI green | Partial | The `v4.0.2` Release workflow passed the full test suite and published signed artifacts on 2026-12-18. The soak harness now calls `/api/metrics` with an admin key, and the CI soak server sets `ISHASTRA_RATE_LIMIT_DISABLED=1`; a 15-second 20-user local soak reports 0 failures. The `v4.0.2` CI run is still completing its 1-hour soak |
-| Source security alerts | Partial | 0 open high/medium CodeQL alerts; 126 note-level CodeQL alerts, 114 low/medium Trivy manifest findings, 45 Scorecard signals, 0 Dependabot and 0 secret-scanning alerts. Dispositions and accepted risks are in `docs/security/alert-triage.md` |
+| Source security alerts | Done | 0 open code-scanning alerts, 0 Dependabot alerts, and 0 secret-scanning alerts on 2026-12-18. Dispositions and accepted risks are in `docs/security/alert-triage.md` |
 | Independent security review | Owner | Commission a third-party audit. No certificate exists today |
 | App-tier failover test | Done | `tests/integration/test_failover.py` runs against PostgreSQL in CI: scheduler standby takeover and killed-worker job reclaim. Data-tier failover and a live Kubernetes pod test remain operator-owned |
 

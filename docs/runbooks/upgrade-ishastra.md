@@ -78,7 +78,7 @@ helm install ishastra-green ./deploy/helm/ishastra -n ishastra-green \
   --set global.image.tag=3.5.1
 
 # 2. Run database migrations (if any)
-# Schema upgrades run automatically on startup; there is no migrate command.
+# Schema upgrades run automatically on startup; you can also run `ishastra migrate`.
 
 # 3. Start green environment
 kubectl rollout status deployment/ishastra-green-api -n ishastra-green --timeout=300s
@@ -128,7 +128,7 @@ helm upgrade ishastra ./deploy/helm/ishastra -n ishastra \
   --wait --timeout=10m
 
 # 5. Run migrations (if any)
-# Schema upgrades run automatically on startup; there is no migrate command.
+# Schema upgrades run automatically on startup; you can also run `ishastra migrate`.
 
 # 6. Verify health
 curl -s http://ishastra.example.com/api/health
@@ -157,7 +157,7 @@ kubectl rollout status deployment/ishastra-api -n ishastra --timeout=300s
 kubectl rollout status deployment/ishastra-scheduler -n ishastra --timeout=300s
 
 # 3. Run migrations
-# Schema upgrades run automatically on startup; there is no migrate command.
+# Schema upgrades run automatically on startup; you can also run `ishastra migrate`.
 
 # 4. Verify
 curl -s http://ishastra.example.com/api/health
@@ -177,8 +177,8 @@ IshAstra uses SQLite with automatic schema evolution via `store.py`. Most upgrad
 # Check current schema version
 kubectl exec -n ishastra ishastra-api-0 -- sqlite3 /var/lib/ishastra/ishastra.db "PRAGMA user_version;"
 
-# Run migration script (if provided in release)
-kubectl exec -n ishastra ishastra-api-0 -- /usr/local/bin/python scripts/migrate_v3_5.py
+# Run the explicit migration command
+kubectl exec -n ishastra ishastra-api-0 -- python -m ishastra migrate
 
 # Verify
 kubectl exec -n ishastra ishastra-api-0 -- sqlite3 /var/lib/ishastra/ishastra.db "PRAGMA user_version;"

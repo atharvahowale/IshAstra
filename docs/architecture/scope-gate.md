@@ -397,9 +397,9 @@ Verify Receipt (Offline verification)
 ```bash
 cd docs/tla
 tlc -config JudgeAddresses.cfg JudgeAddresses.tla
-# Or use the script
-./scripts/verify-tla.sh
 ```
+
+The same command runs in the CI job `tla-model-check`.
 
 ---
 

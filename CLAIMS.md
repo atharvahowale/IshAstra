@@ -27,10 +27,10 @@ This document records material product claims and their verification status. It 
 | DNS rebinding protection (pin to IP) | VERIFIED | `src/ishastra/core/scope.py:Destination`, TLA+ `NoRebinding` |
 | Scope document signing (Ed25519) | VERIFIED | `src/ishastra/core/scope_signing.py`, `tests/unit/test_scope_signing.py` |
 | Break-glass dual approval | VERIFIED | `src/ishastra/core/scope_breakglass.py`, `tests/unit/test_scope_breakglass.py` |
-| Capability tokens (Ed25519 JWT, TTL ≤ 900s) | VERIFIED | `src/ishastra/core/capability.py`, `tests/unit/test_capability.py` |
+| Capability tokens (Ed25519 JWT, TTL ≤ 900s) | VERIFIED | `src/ishastra/security/capabilities/token.py`, `tests/unit/test_capability_token.py` |
 | Capability key provisioning for the gateway | VERIFIED | `ishastra gateway-keys` writes `capability-private.key`/`capability-public.key` in the bare-base64 format `gateway.main()` loads; idempotent so an init container can run it on every start |
-| Token revocation by job/engagement/tenant | VERIFIED | `src/ishastra/core/capability.py:revoke_*` |
-| Egress gateway enforces capability tokens | VERIFIED | `src/ishastra/core/egress_gateway.py`, `tests/unit/test_egress_gateway.py` |
+| Token revocation by job/engagement/tenant | VERIFIED | `src/ishastra/security/capabilities/revocation.py` |
+| Egress gateway enforces capability tokens | VERIFIED | `src/ishastra/security/egress/gateway.py`, `tests/unit/test_egress_gateway.py` |
 | External tools (Nuclei) routed through proxy | VERIFIED | `src/ishastra/core/adapters.py:NucleiAdapter` |
 | nmap/nikto/sqlmap require gateway (refuse direct) | VERIFIED | All three declare `enforcement="proxy"` and call `_require_gateway()` before any process starts; `tests/unit/test_adapters.py::TestExternalToolGatewayRequired::test_{nmap,nikto,sqlmap}_refuses_without_gateway` assert no tool is spawned. Queue workers issue short-lived, job-bound capability tokens (`src/ishastra/core/jobs.py:_issue_gateway_capability`) and hand them to the tools via `HTTP(S)_PROXY`; the tools themselves are not sandboxed. |
 
@@ -38,7 +38,7 @@ This document records material product claims and their verification status. It 
 
 | Claim | Status | Evidence |
 |-------|--------|----------|
-| Tamper-evident HMAC audit chain | VERIFIED | `src/ishastra/core/audit.py`, `tests/unit/test_audit.py` |
+| Tamper-evident HMAC audit chain | VERIFIED | `src/ishastra/audit.py`, `tests/unit/test_audit.py` |
 | Signed evidence bundles (Ed25519 manifest, SHA-256 pinned) | VERIFIED | `src/ishastra/core/bundle.py`, `tests/unit/test_bundle.py` |
 | Offline verification (`ishastra bundle --verify`, `ishastra evidence-verify`) | VERIFIED | CLI commands implemented and tested |
 | SARIF export with normalized findings | VERIFIED | `src/ishastra/core/exports.py`, `tests/unit/test_exports.py` |
@@ -88,7 +88,7 @@ This document records material product claims and their verification status. It 
 |-------|--------|----------|
 | Single-machine baseline performance | VERIFIED | `scripts/detection_benchmark.py`, `docs/reliability.md` |
 | Paced assessment soak (20 jobs/s, 1h) | VERIFIED | CI `soak-paced-assessment` run [47469285362](https://github.com/hacker-194/IshAstra/actions/runs/47469285362): 67,118 jobs, 18.65 jobs/s, p95 1,496.7 ms, 0 failed, 0 timed out; artifact `soak-paced-results` copied to `docs/benchmarks/soak-1h-2026-12-05.txt`. |
-| Soak test (100 VU, 1h) | PARTIAL | `scripts/locustfile.py` and CI job `benchmark-soak` exist but have not run. |
+| Soak test (100 VU, 1h) | PARTIAL | `scripts/locustfile.py` and CI job `benchmark-soak` run 100 VUs for 1 hour on `main` and tags. The harness was fixed on 2026-12-18 and a 15-second 20-user local run passed with 0 failures. The `v4.0.2` CI soak is still running; no published capacity result yet. |
 | Benchmark regression detection (15% threshold) | PARTIAL | `scripts/benchmark_regression.py` created, CI job `benchmark-regression` added but no baseline artifact exists yet. |
 | Multi-node / horizontal scaling | UNVERIFIED | No multi-node tests. `k8s-jobs` is experimental. Worker lease is single-writer. |
 
@@ -99,7 +99,7 @@ This document records material product claims and their verification status. It 
 | Non-root `ishastra` user in container | VERIFIED | `Dockerfile`, `deploy/helm/ishastra/values-*.yaml` |
 | Read-only root filesystem | PARTIAL | Helm values set `readOnlyRootFilesystem: true` but SQLite requires writable `/var/lib/ishastra`. Works with `emptyDir` or PVC. |
 | `--cap-drop ALL`, `--security-opt no-new-privileges:true` | VERIFIED | Helm chart `securityContext` and `workerPodTemplate` |
-| Worker containers are disposable (auto-cleanup) | VERIFIED | `src/ishastra/control_plane/container_worker_runner.py`, k8s TTL controller |
+| Worker containers are disposable (auto-cleanup) | VERIFIED | `src/ishastra/core/k8s_job_runner.py`, `src/ishastra/core/worker_runner.py`, k8s TTL controller |
 | Signed container images (cosign, keyless) | VERIFIED | CI `cosign-sign` job signs images keyless via `sigstore/cosign-installer`. Runs after `docker` job. |
 | SLSA provenance (build attestation) | VERIFIED | CI `cosign-sign` job generates build provenance with `actions/attest-build-provenance` and pushes it to the registry. Release artifacts also get a provenance attestation. |
 
@@ -107,8 +107,8 @@ This document records material product claims and their verification status. It 
 
 | Claim | Status | Evidence |
 |-------|--------|----------|
-| DNS resolution bypass prevention (operator-controlled) | PARTIAL | Documented in `docs/security/enforcement-matrix.md`. Not enforced by default; requires operator to configure gateway/firewall. |
-| Redirect handling (follow/deny) | PARTIAL | `src/ishastra/adapters/builtin.py:HTTPAdapter` follows redirects by default. Scope gate re-checks each hop but redirect chain not fully validated. |
+| DNS resolution bypass prevention (operator-controlled) | PARTIAL | Documented in `docs/scope-gate/enforcement-matrix.md`. Not enforced by default; requires operator to configure gateway/firewall. |
+| Redirect handling (follow/deny) | VERIFIED | `src/ishastra/core/probe.py` does not follow redirects; the `Location` target is scope-checked and recorded. |
 | Broad network allowance (`allow_broad_networks`) | VERIFIED | Scope document field, gate checks it. Default `false`. |
 
 ### 9. Resource Management (New in 4.0)
