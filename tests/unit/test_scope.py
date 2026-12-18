@@ -489,6 +489,50 @@ class TestScopeAmbiguousURLs:
         assert "percent-encoded" in reason
 
 
+class TestScopeURLBypassCases:
+    """Odd host encodings and mixed DNS answers must not bypass the gate."""
+
+    @pytest.mark.parametrize(
+        "target",
+        [
+            "http://2130706433/",
+            "http://0177.0.0.1/",
+            "http://0x7f.0.0.1/",
+            "http://127.1/",
+            "http://[::ffff:127.0.0.1]/",
+            "http://127.0.0.1.nip.io/",
+        ],
+    )
+    def test_noncanonical_host_does_not_match_loopback_include(self, target):
+        """A scope for 127.0.0.1 must not accept an alternate spelling of it."""
+        scope = Scope(
+            program="Loopback only",
+            authorized_by="Tester",
+            authorization_ref="REF-1",
+            include=("127.0.0.1",),
+            authorized_networks=("127.0.0.1/32",),
+        )
+        denial, _ = scope.check(target)
+        assert denial != ""
+
+    def test_mixed_public_and_private_dns_answers_are_denied(self):
+        """One private answer in a DNS set must refuse the whole host."""
+        scope = Scope(
+            program="Example",
+            authorized_by="Tester",
+            authorization_ref="REF-1",
+            include=("example.com",),
+        )
+        with patch(
+            "ishastra.security.authorization.scope.resolve_sync",
+            return_value=["93.184.216.34", "10.0.0.7"],
+        ):
+            denial, reason, dest = scope.destination("https://example.com/")
+        assert denial == "out_of_scope"
+        assert "10.0.0.7" in reason
+        assert dest is None
+
+
 class TestSpecialUseAddresses:
     """Test special-use address detection."""
 

@@ -9,6 +9,23 @@ Each gate below is a prerequisite for the next. Status is deliberately blunt —
 a gate is only "done" when its exit criterion is observable by someone outside
 the project.
 
+## Current focus (December 2026, beta 4.0.2)
+
+Release 4.0.2 is a beta for a supervised pilot, not a certified or audited
+product. Current work follows three tracks:
+
+1. **Credibility:** keep the README short, keep claims tied to evidence, and
+   triage security alerts in `docs/security/alert-triage.md`.
+2. **Gate proof:** publish the threat model and test bypass cases. Ownership
+   verification for non-local targets (DNS TXT or HTTP file challenge) is a
+   planned control for any hosted service.
+3. **Wedge decision:** talk to pentest consultancies, MSSPs, and internal red
+   teams. Choose either the standalone gate library/proxy or the full platform
+   for consultancies and MSSPs before building new features.
+
+Week 5+ work depends on those conversations. Do not build a paid feature until
+the wedge is written here.
+
 ## Gate 1 — Stays up without a warm-up request
 
 | | |
@@ -167,6 +184,7 @@ criterion belong here.
 | Item | Why | Exit criterion |
 | :--- | :-- | :------------- |
 | Publish to PyPI via trusted publishing | `pip install ishastra` fails today; `.github/workflows/release.yml` already uses OIDC and needs no card or token | A clean machine installs from PyPI and `ishastra demo` serves |
+| Ownership verification for non-local targets | A signed scope proves the operator's declaration, not target ownership | DNS TXT or HTTP file challenge shown for non-local targets; tests cover pass/fail and missing-record cases |
 | End-to-end stack job in CI | The image builds and the compose files validate, but nothing proves the stack starts together | CI builds the image, runs `docker compose up`, asserts `/api/ready`, runs one scan against a local target |
 | OpenSSF Best Practices badge (passing) | Scorecard scores the badge; the criteria (description, contribution process, license, release notes, vulnerability reporting) are already met | Badge registered at bestpractices.dev and linked from README |
 

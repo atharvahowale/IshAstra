@@ -37,6 +37,27 @@ describes the shipped code, not an aspiration.
 | Forged release artifacts | Pinned actions, checksums, keyless cosign signatures, SLSA provenance, signed container images, SPDX SBOM. |
 | Credential leakage into logs | `core/redaction.py` scrubs URLs, headers and cookie values before persistence. |
 
+## What a signed scope does and does not prove
+
+A signed scope proves three things: the named authorizer signed the document,
+the gate will refuse hosts and addresses outside the document, and every gate
+decision is recorded in the audit chain. It does **not** prove:
+
+- **Target ownership.** The signature proves what the operator declared, not
+  whether the operator owns or is authorized to test the target. A self-signed
+  scope for `example.com` is not permission from `example.com`.
+- **Stable DNS after resolution.** The gate pins one destination per request.
+  A record that changes later affects only new requests, which are checked
+  again; it does not make an old connection safe.
+- **Code correctness.** The TLA+ model checks the address-policy design, not
+  every line of production code, the gateway, or the adapters.
+- **Legal or contractual authorization.** It is technical evidence. It is not
+  a contract, a scope-of-work approval, or a compliance certificate.
+
+For a hosted service, non-local targets should require ownership verification
+(DNS TXT or HTTP file challenge). That control is on the roadmap and is not
+implemented today.
+
 ## Residual risks
 
 - Authorized-but-malicious operators can still act within their scope; the

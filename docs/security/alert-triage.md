@@ -1,18 +1,18 @@
 # Security alert triage
 
-**Snapshot:** 2026-12-16, commit `44f3b4c`, after CodeQL Analysis and Security
-Scan completed on that commit and after 48 alerts were dismissed through the
-GitHub API. Counts are what the API returned, not estimates.
+**Snapshot:** 2026-12-18, commit `4bf519d`, after the GitHub API returned 328
+open code-scanning alerts and 44 reviewed false-positive or accepted-risk
+alerts were dismissed. Counts are what the API returned, not estimates.
 
 | Source | Open at snapshot |
 |---|---|
-| CodeQL | 126 (all note-level) |
-| Trivy (Kubernetes/Helm manifests and container) | 114 (41 medium, 66 low, 7 note; no high/critical) |
+| CodeQL | 125 (all note-level) |
+| Trivy (Kubernetes/Helm manifests and container) | 114 (41 warning, 66 note, 7 error CVE rules for bundled `nuclei`) |
 | OpenSSF Scorecard | 45 (40 `PinnedDependenciesID`; 5 governance) |
-| **Code scanning total** | **285** |
-| Dismissed code-scanning alerts | 48 |
+| **Code scanning total** | **284** |
+| Dismissed on 2026-12-18 | 44 |
 | Secret scanning | 0 |
-| Dependabot | 0 |
+| Dependabot | Alerts disabled (API returns 403; enable in repository settings) |
 
 Dispositions are one of: **fixed** (code changed), **resolved** (alert closed),
 **test-only**, **false positive**, **accepted** (risk accepted with an expiry),
@@ -50,6 +50,13 @@ remaining nuclei Go CVE (`CVE-2026-116591`) is accepted in `.trivyignore.yaml`.
 | `py/partial-ssrf` (`probe.py`) | 1 | Host and port come from the gate's pinned `Destination`; only the path is attacker-influenced and it is sent to that pinned socket. |
 | `py/stack-trace-exposure` (`proof.py`) | 1 | Public endpoint returns only bounded `redact_text()` strings; no traceback or exception object is returned. |
 
+On 2026-12-18, 44 new alert instances were dismissed with the same reviewed
+reasons: `py/log-injection` (16), `py/path-injection` (10),
+`py/weak-sensitive-data-hashing` (5), `py/incomplete-url-substring-sanitization`
+(5, used in tests), `py/clear-text-logging-sensitive-data` (4, CLI read),
+`py/clear-text-storage-sensitive-data` (2, generator), `py/partial-ssrf` (1),
+and `py/stack-trace-exposure` (1). Each dismissal carries a one-line comment.
+
 ## 3. Dismissed as test-only (5)
 
 | Rule | Count | Path |
@@ -74,12 +81,14 @@ explicitly re-approved with a new date.
 
 | Area | Rules (count) | Phase |
 |---|---|---|
-| Logging/error hygiene | `py/empty-except` (32) | 3 |
-| Dead/duplicate code | `py/unused-global-variable` (20), `py/import-and-import-from` (19), `py/repeated-import` (15), `py/unused-import` (15), `py/cyclic-import` (12), `py/unused-local-variable` (8), `py/ineffectual-statement` (3), `py/polluting-import` (1), `py/unnecessary-lambda` (1) | 5 |
+| Logging/error hygiene | `py/empty-except` (31) | 3 |
+| Dead/duplicate code | `py/unused-global-variable` (20), `py/import-and-import-from` (19), `py/unused-import` (15), `py/repeated-import` (15), `py/cyclic-import` (12), `py/unused-local-variable` (8), `py/ineffectual-statement` (3), `py/polluting-import` (1), `py/unnecessary-lambda` (1) | 5 |
 | Manifest hardening | Trivy `KSV-*` (107 low/medium) plus 7 note-level findings in bundled Kubernetes/monitoring manifests | 3–4 |
+| Bundled `nuclei` CVEs | `CVE-2026-97044`, `CVE-2026-97047`, `CVE-2026-97048`, `CVE-2026-97049`, `CVE-2026-97053` (7 alerts) | 2 |
 | CI supply chain and governance | Scorecard `PinnedDependenciesID` (40); governance signals (`BranchProtectionID`, `CodeReviewID`, `MaintainedID`, `CIIBestPracticesID`, `FuzzingID`) | 4–5 |
 
-Dependabot and secret scanning have no open alerts at this snapshot.
+Secret scanning has no open alerts. Dependabot alerts are disabled in the repository;
+enable them in repository settings so new dependency advisories arrive automatically.
 
 ## 6. Limitations
 
