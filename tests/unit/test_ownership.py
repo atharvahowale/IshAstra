@@ -1,8 +1,11 @@
 """Tests for target ownership verification."""
 
-from unittest.mock import Mock, patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
 from ishastra.core.ownership import (
     CHALLENGE_PREFIX,
@@ -38,9 +41,12 @@ class TestOwnershipValidation:
     def test_normalize_host_lowercases_and_strips_dot(self):
         assert normalize_host("Example.COM.") == "example.com"
 
-    @pytest.mark.parametrize("host", ["localhost", "app.local", "10.0.0.5", "127.0.0.1"])
+    @pytest.mark.parametrize("host", ["localhost", "app.local", "10.0.0.5", "127.0.0.1", "::1"])
     def test_local_targets_need_no_proof(self, host):
         assert is_local_host(host)
+
+    def test_public_ipv6_is_not_local(self):
+        assert is_local_host("2606:4700:4700::1111") is False
 
 
 class TestOwnershipVerification:
@@ -95,3 +101,176 @@ class TestOwnershipVerification:
     def test_invalid_method_rejected(self):
         with pytest.raises(ValueError, match="method"):
             verify_ownership("example.com", "abc123", method="ftp")
+
+
+class TestOwnershipAPI:
+    @pytest.fixture
+    def client(self):
+        from fastapi import FastAPI
+
+        from ishastra.api.routers import ownership as ownership_router
+
+        app = FastAPI()
+        app.include_router(ownership_router.router)
+
+        async def mock_require_auth():
+            return {"tenant_id": "tenant-1", "tier": "standard", "admin": False}
+
+        app.dependency_overrides[ownership_router.require_auth] = mock_require_auth
+        app.dependency_overrides[ownership_router.validate_csrf_token] = lambda: True
+        with TestClient(app) as test_client:
+            yield test_client
+
+    def test_create_challenge(self, client):
+        with (
+            patch(
+                "ishastra.api.routers.ownership.store.save_ownership_challenge",
+                new_callable=AsyncMock,
+            ) as save,
+            patch("ishastra.api.routers.ownership.audit_async", new_callable=AsyncMock),
+        ):
+            response = client.post("/api/ownership/challenges", json={"host": "Example.COM."})
+        assert response.status_code == 200
+        data = response.json()
+        assert data["host"] == "example.com"
+        assert data["record_name"] == "_ishastra-challenge.example.com"
+        assert data["record_value"] == f"{CHALLENGE_PREFIX}{data['token']}"
+        assert data["http_url"] == "https://example.com/.well-known/ishastra-verification.txt"
+        assert save.await_args.kwargs["tenant_id"] == "tenant-1"
+
+    def test_create_challenge_for_local_host_is_rejected(self, client):
+        response = client.post("/api/ownership/challenges", json={"host": "localhost"})
+        assert response.status_code == 400
+
+    def test_verify_success_marks_host_verified(self, client):
+        challenge = {"host": "example.com", "token": "token-1", "verified": False}
+        with (
+            patch(
+                "ishastra.api.routers.ownership.store.get_ownership_challenge",
+                new_callable=AsyncMock,
+                return_value=challenge,
+            ),
+            patch(
+                "ishastra.api.routers.ownership.verify_ownership",
+                return_value=(True, "DNS TXT challenge matched"),
+            ),
+            patch(
+                "ishastra.api.routers.ownership.store.mark_ownership_verified",
+                new_callable=AsyncMock,
+                return_value=True,
+            ) as mark,
+            patch("ishastra.api.routers.ownership.audit_async", new_callable=AsyncMock),
+        ):
+            response = client.post("/api/ownership/verify", json={"host": "example.com", "method": "dns"})
+        assert response.status_code == 200
+        assert response.json()["verified"] is True
+        mark.assert_awaited_once()
+        assert mark.await_args.kwargs["host"] == "example.com"
+        assert mark.await_args.kwargs["method"] == "dns"
+
+    def test_verify_mismatch_does_not_mark_verified(self, client):
+        challenge = {"host": "example.com", "token": "token-1", "verified": False}
+        with (
+            patch(
+                "ishastra.api.routers.ownership.store.get_ownership_challenge",
+                new_callable=AsyncMock,
+                return_value=challenge,
+            ),
+            patch(
+                "ishastra.api.routers.ownership.verify_ownership",
+                return_value=(False, "HTTP file challenge does not match"),
+            ),
+            patch(
+                "ishastra.api.routers.ownership.store.mark_ownership_verified",
+                new_callable=AsyncMock,
+            ) as mark,
+        ):
+            response = client.post("/api/ownership/verify", json={"host": "example.com", "method": "http"})
+        assert response.status_code == 200
+        assert response.json()["verified"] is False
+        mark.assert_not_awaited()
+
+    def test_verify_without_challenge_returns_404(self, client):
+        with patch(
+            "ishastra.api.routers.ownership.store.get_ownership_challenge",
+            new_callable=AsyncMock,
+            return_value=None,
+        ):
+            response = client.post("/api/ownership/verify", json={"host": "example.com"})
+        assert response.status_code == 404
+
+    def test_list_ownership(self, client):
+        rows = [
+            {
+                "host": "example.com",
+                "token": "token-1",
+                "method": "dns",
+                "verified": 1,
+                "created_at": 1.0,
+                "verified_at": 2.0,
+            }
+        ]
+        with patch(
+            "ishastra.api.routers.ownership.store.list_ownership_challenges",
+            new_callable=AsyncMock,
+            return_value=rows,
+        ):
+            response = client.get("/api/ownership")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["count"] == 1
+        assert data["items"][0]["verified"] is True
+
+
+class TestOwnershipEnforcement:
+    @pytest.mark.asyncio
+    async def test_unverified_non_local_target_is_denied(self, monkeypatch):
+        from ishastra.api.deps import require_target_ownership
+
+        monkeypatch.setattr(
+            "ishastra.api.deps.get_settings",
+            lambda: SimpleNamespace(target_ownership="all"),
+        )
+        with (
+            patch(
+                "ishastra.core.store.is_host_ownership_verified",
+                new_callable=AsyncMock,
+                return_value=False,
+            ),
+            patch("ishastra.api.deps.audit_async", new_callable=AsyncMock),
+            pytest.raises(HTTPException) as exc,
+        ):
+            await require_target_ownership("https://example.com/", {"tenant_id": "tenant-1"})
+        assert exc.value.status_code == 403
+        assert "not verified" in exc.value.detail
+
+    @pytest.mark.asyncio
+    async def test_verified_target_is_allowed(self, monkeypatch):
+        from ishastra.api.deps import require_target_ownership
+
+        monkeypatch.setattr(
+            "ishastra.api.deps.get_settings",
+            lambda: SimpleNamespace(target_ownership="all"),
+        )
+        with patch(
+            "ishastra.core.store.is_host_ownership_verified",
+            new_callable=AsyncMock,
+            return_value=True,
+        ) as check:
+            await require_target_ownership("https://example.com/", {"tenant_id": "tenant-1"})
+        check.assert_awaited_once_with("tenant-1", "example.com")
+
+    @pytest.mark.asyncio
+    async def test_local_target_skips_ownership_check(self, monkeypatch):
+        from ishastra.api.deps import require_target_ownership
+
+        monkeypatch.setattr(
+            "ishastra.api.deps.get_settings",
+            lambda: SimpleNamespace(target_ownership="all"),
+        )
+        with patch(
+            "ishastra.core.store.is_host_ownership_verified",
+            new_callable=AsyncMock,
+        ) as check:
+            await require_target_ownership("http://127.0.0.1:8000/", {"tenant_id": "tenant-1"})
+        check.assert_not_awaited()

@@ -117,6 +117,15 @@ class AssessRequest(BaseModel):
     )
 
 
+class OwnershipChallengeRequest(BaseModel):
+    host: str = Field(..., description="Plain DNS hostname to verify")
+
+
+class OwnershipVerifyRequest(BaseModel):
+    host: str = Field(..., description="Plain DNS hostname to verify")
+    method: Literal["dns", "http"] = Field(default="dns", description="Challenge type: DNS TXT or HTTPS file")
+
+
 class FindingStatusUpdate(BaseModel):
     """One audited lifecycle transition for a finding."""
 

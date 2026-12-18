@@ -54,11 +54,22 @@ decision is recorded in the audit chain. It does **not** prove:
 - **Legal or contractual authorization.** It is technical evidence. It is not
   a contract, a scope-of-work approval, or a compliance certificate.
 
-For a hosted service, non-local targets should require ownership verification
-(DNS TXT or HTTP file challenge). The verification helper is implemented in
-`src/ishastra/core/ownership.py` and exposed as `ishastra verify-ownership`.
-It is not yet enforced by the API for hosted use; that integration remains on
-the roadmap.
+For a hosted service, non-local targets require ownership verification before
+`POST /api/assess` or `POST /api/probe` accepts them. A tenant creates a
+challenge with `POST /api/ownership/challenges`, publishes it as a DNS TXT
+record at `_ishastra-challenge.<host>` or an HTTPS file at
+`/.well-known/ishastra-verification.txt`, then confirms it with
+`POST /api/ownership/verify`. The verification helper is implemented in
+`src/ishastra/core/ownership.py` and is also exposed as
+`ishastra verify-ownership`.
+
+The default `ISHASTRA_REQUIRE_TARGET_OWNERSHIP=managed` enforces this check in
+managed/tenant authorization mode. Set it to `all` to enforce in global mode
+too, or `off` to disable it for a single-organization deployment that relies
+only on the signed scope. Local hosts bypass the check. Plain IP address
+targets cannot be verified and are refused while enforcement is active.
+Verified hosts stay stored per tenant until a new challenge replaces them;
+there is no automatic re-check or expiry.
 
 ## Residual risks
 

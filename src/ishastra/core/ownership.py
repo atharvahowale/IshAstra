@@ -44,13 +44,14 @@ def normalize_host(host: str) -> str:
 
 def is_local_host(host: str) -> bool:
     """True for loopback, private, link-local, and internal names."""
-    value = normalize_host(host)
-    if value == "localhost" or value.endswith(INTERNAL_SUFFIXES):
-        return True
+    if not isinstance(host, str) or not host.strip():
+        raise ValueError("host must be a non-empty hostname")
+    raw = host.strip().strip("[]")
     try:
-        address: Any = ipaddress.ip_address(value)
+        address: Any = ipaddress.ip_address(raw)
     except ValueError:
-        return False
+        value = normalize_host(raw)
+        return value == "localhost" or value.endswith(INTERNAL_SUFFIXES)
     return bool(is_special_use(address))
 
 
@@ -78,9 +79,9 @@ def verify_ownership(
         raise ValueError("method must be 'dns' or 'http'")
     if not isinstance(token, str) or not token.strip() or any(ch.isspace() for ch in token):
         raise ValueError("token must be a non-empty string without whitespace")
-    value = normalize_host(host)
-    if is_local_host(value):
+    if is_local_host(host):
         return True, "local target; ownership verification is not required"
+    value = normalize_host(host)
     expected = f"{CHALLENGE_PREFIX}{token}"
     try:
         if method == "dns":

@@ -620,6 +620,24 @@ MIGRATIONS: list[tuple[int, str]] = [
     CREATE INDEX IF NOT EXISTS jobs_by_org ON jobs (org_id, created_at DESC);
     """,
     ),
+    (
+        32,
+        """
+    -- Migration 32: Target ownership challenges and verified domains
+    CREATE TABLE IF NOT EXISTS target_ownership (
+        tenant_id   TEXT NOT NULL,
+        host        TEXT NOT NULL,
+        token       TEXT NOT NULL,
+        method      TEXT NOT NULL DEFAULT 'dns',
+        verified    INTEGER NOT NULL DEFAULT 0,
+        created_at  DOUBLE PRECISION NOT NULL,
+        verified_at DOUBLE PRECISION,
+        PRIMARY KEY (tenant_id, host)
+    );
+    CREATE INDEX IF NOT EXISTS target_ownership_by_tenant
+        ON target_ownership (tenant_id, verified);
+    """,
+    ),
 ]
 
 
@@ -1258,6 +1276,24 @@ MIGRATIONS_PG: list[tuple[int, str]] = [
     -- Migration 35: Organization workspace binding for assessments
     ALTER TABLE jobs ADD COLUMN IF NOT EXISTS org_id TEXT NOT NULL DEFAULT '';
     CREATE INDEX IF NOT EXISTS jobs_by_org ON jobs (org_id, created_at DESC);
+    """,
+    ),
+    (
+        36,
+        """
+    -- Migration 36: Target ownership challenges and verified domains
+    CREATE TABLE IF NOT EXISTS target_ownership (
+        tenant_id   TEXT NOT NULL,
+        host        TEXT NOT NULL,
+        token       TEXT NOT NULL,
+        method      TEXT NOT NULL DEFAULT 'dns',
+        verified    BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at  DOUBLE PRECISION NOT NULL,
+        verified_at DOUBLE PRECISION,
+        PRIMARY KEY (tenant_id, host)
+    );
+    CREATE INDEX IF NOT EXISTS target_ownership_by_tenant
+        ON target_ownership (tenant_id, verified);
     """,
     ),
 ]
@@ -4494,6 +4530,84 @@ async def save_policy(policy: dict[str, Any]) -> None:
             policy.get("expires_at"),
             policy.get("created_by", ""),
         )
+
+
+async def save_ownership_challenge(
+    *, tenant_id: str, host: str, token: str, method: str, created_at: float
+) -> None:
+    """Create or replace a tenant's ownership challenge for one host."""
+    db = await get_database()
+    async with db.transaction() as conn:
+        await _execute(
+            conn,
+            """INSERT INTO target_ownership
+                   (tenant_id, host, token, method, verified, created_at, verified_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(tenant_id, host) DO UPDATE SET
+                   token = excluded.token,
+                   method = excluded.method,
+                   verified = excluded.verified,
+                   created_at = excluded.created_at,
+                   verified_at = excluded.verified_at""",
+            tenant_id,
+            host,
+            token,
+            method,
+            False,
+            created_at,
+            None,
+        )
+
+
+async def get_ownership_challenge(tenant_id: str, host: str) -> dict[str, Any] | None:
+    db = await get_database()
+    async with db.transaction() as conn:
+        row = await _fetchone(
+            conn,
+            "SELECT * FROM target_ownership WHERE tenant_id = ? AND host = ?",
+            tenant_id,
+            host,
+        )
+    return dict(row) if row is not None else None
+
+
+async def list_ownership_challenges(tenant_id: str) -> list[dict[str, Any]]:
+    db = await get_database()
+    async with db.transaction() as conn:
+        rows = await _fetchall(
+            conn,
+            "SELECT * FROM target_ownership WHERE tenant_id = ? ORDER BY host",
+            tenant_id,
+        )
+    return [dict(row) for row in rows]
+
+
+async def mark_ownership_verified(*, tenant_id: str, host: str, method: str, verified_at: float) -> bool:
+    db = await get_database()
+    async with db.transaction() as conn:
+        cursor = await _execute(
+            conn,
+            """UPDATE target_ownership SET verified = ?, method = ?, verified_at = ?
+               WHERE tenant_id = ? AND host = ?""",
+            True,
+            method,
+            verified_at,
+            tenant_id,
+            host,
+        )
+    return getattr(cursor, "rowcount", 0) == 1
+
+
+async def is_host_ownership_verified(tenant_id: str, host: str) -> bool:
+    db = await get_database()
+    async with db.transaction() as conn:
+        row = await _fetchone(
+            conn,
+            "SELECT verified FROM target_ownership WHERE tenant_id = ? AND host = ?",
+            tenant_id,
+            host,
+        )
+    return bool(row["verified"]) if row is not None else False
 
 
 async def load_policies() -> list[dict[str, Any]]:

@@ -61,6 +61,7 @@ it does not enforce a per-target rate limit from this field.
 | --- | --- | --- |
 | `ISHASTRA_SCOPE_FILE` | `scope.json` | Scope document path in global mode. |
 | `ISHASTRA_SCOPE_MODE` | `auto` | `auto`, `global`, or `managed`. |
+| `ISHASTRA_REQUIRE_TARGET_OWNERSHIP` | `managed` | When non-local API targets need a verified ownership challenge: `managed`, `all`, or `off`. See [Target Ownership API](../api/ownership.md). |
 | `ISHASTRA_SCOPE_JWKS` | empty | Public JWKS file for signed scope verification. When set, unsigned scopes are refused. |
 | `ISHASTRA_SCOPE_MAX_AGE_SECONDS` | `86400` | Maximum age of a signed document. |
 | `ISHASTRA_SCOPE_RESOLVE_CACHE_TTL_SECONDS` | `5` | DNS resolution cache TTL. |

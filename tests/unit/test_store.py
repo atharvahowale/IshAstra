@@ -89,14 +89,14 @@ class TestMigrations:
 
     def test_sqlite_migrations_exist(self):
         """SQLite migrations are defined."""
-        assert MIGRATIONS[-1][0] == 31
+        assert MIGRATIONS[-1][0] == 32
         for target, script in MIGRATIONS:
             assert isinstance(target, int)
             assert isinstance(script, str)
             assert len(script) > 0
 
     def test_pg_migrations_exist(self):
-        """PostgreSQL migrations exist through organization workspace binding (version 35)."""
+        """PostgreSQL migrations exist through target ownership (version 36)."""
         expected_targets = {
             10,
             11,
@@ -124,6 +124,7 @@ class TestMigrations:
             33,
             34,
             35,
+            36,
         }
         assert {target for target, _script in MIGRATIONS_PG} == expected_targets
         for target, script in MIGRATIONS_PG:

@@ -10,7 +10,7 @@ from urllib.parse import ParseResult
 from fastapi import APIRouter, Depends, HTTPException
 
 from ishastra.api.csrf import validate_csrf_token
-from ishastra.api.deps import Tenant, require_auth, tenant_scope_async
+from ishastra.api.deps import Tenant, require_auth, require_target_ownership, tenant_scope_async
 from ishastra.api.schemas import ProbeRequest
 from ishastra.core import scope
 from ishastra.core.probe import EndpointProbe, grade_security_headers
@@ -64,6 +64,7 @@ async def probe_endpoint(
                 )
 
     snapshot = await tenant_scope_async(tenant)
+    await require_target_ownership(url, tenant)
     gate = scope.bound(snapshot) if snapshot is not None else contextlib.nullcontext()
     started = time.monotonic()
     with gate:

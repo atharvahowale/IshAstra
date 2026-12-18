@@ -92,6 +92,7 @@ class Settings:
     api_key: str = ""
 
     scope_mode: str = "auto"
+    target_ownership: str = "managed"
 
     scope_jwks: str = ""
 
@@ -244,6 +245,12 @@ class Settings:
             in {"1", "true", "yes"},
             public_base_url=os.environ.get("ISHASTRA_PUBLIC_BASE_URL", "").strip().rstrip("/"),
             scope_mode=scope_mode,
+            target_ownership=_choice(
+                "ISHASTRA_REQUIRE_TARGET_OWNERSHIP",
+                os.environ.get("ISHASTRA_REQUIRE_TARGET_OWNERSHIP", "managed"),
+                frozenset({"off", "managed", "all"}),
+                lower=True,
+            ),
             scope_jwks=os.environ.get("ISHASTRA_SCOPE_JWKS", "").strip(),
             scope_max_age=_int("ISHASTRA_SCOPE_MAX_AGE_SECONDS", 86_400),
             scope_resolve_cache_ttl_seconds=_float("ISHASTRA_SCOPE_RESOLVE_CACHE_TTL_SECONDS", 5.0),

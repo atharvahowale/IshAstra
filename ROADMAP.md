@@ -13,7 +13,7 @@ claims.
 1. **Credibility.** Keep the README short, keep claims tied to evidence, and
    keep the security alert snapshot at zero open alerts.
 2. **Gate proof.** Publish the threat model, keep bypass tests passing, and
-   wire target ownership verification into the hosted API.
+   keep target ownership verification enforced in the hosted API.
 3. **Wedge decision.** Talk to pentest consultancies, MSSPs, and internal red
    teams. Choose either the standalone gate library/proxy or the full platform
    before building new paid features.
@@ -25,7 +25,7 @@ claims.
 | Item | Status | Exit criterion |
 | --- | --- | --- |
 | Publish to PyPI | Owner | Create the PyPI project, enable trusted publishing, set `PYPI_PUBLISH=true`; a clean machine runs `pip install ishastra && ishastra demo` |
-| Ownership verification in the hosted API | Partial | CLI helper `ishastra verify-ownership` exists; require DNS TXT or HTTP file proof for non-local targets in the API |
+| Ownership verification in the hosted API | Done | `/api/ownership` challenges plus enforcement on `/api/assess` and `/api/probe`; DNS TXT or HTTP file proof required for non-local targets in managed mode by default |
 | OpenSSF Best Practices badge | Owner | Register at bestpractices.dev and link the badge from the README |
 
 ### P1 - trust and reliability
@@ -57,6 +57,8 @@ claims.
   [docs/security/alert-triage.md](docs/security/alert-triage.md).
 - Threat model published with explicit scope-signing limits in
   [docs/security/threat-model.md](docs/security/threat-model.md).
+- Hosted target ownership challenges and API enforcement added for
+  non-local assessment and probe targets.
 
 ## Not planned
 

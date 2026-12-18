@@ -25,6 +25,13 @@ Idempotency-Key: <optional-uuid>
 The target must fall inside the caller's authorized scope. The Scope Gate rejects
 out-of-scope targets before any network contact.
 
+In managed mode (and whenever `ISHASTRA_REQUIRE_TARGET_OWNERSHIP=all`), a
+non-local target must also be a hostname verified for the caller's tenant.
+Unverified hosts are rejected with `403` and a `target_ownership_required`
+detail. Create and verify a challenge with the
+[Target Ownership API](ownership.md) first. Local targets do not need a
+challenge.
+
 ### Request body
 
 | Field | Type | Required | Description |

@@ -11,6 +11,11 @@ off, not an undiscovered bug.
 - Only UTC windows are accepted for `testing_hours`. Convert local schedules.
 - IPv6 pinning and DNS-rebinding checks depend on the resolver the worker uses;
   a host that changes answers mid-scan is denied rather than re-evaluated.
+- Ownership verification has no automatic expiry or DNS re-check. A host stays
+  verified for its tenant until a new challenge replaces the record. DNS
+  challenges use Cloudflare DNS-over-HTTPS; HTTP challenges connect directly to
+  the host from the API process. Plain IP address targets cannot be verified
+  and are refused while ownership enforcement is active.
 
 ## Coverage
 

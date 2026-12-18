@@ -10,7 +10,8 @@ person, an account, or a contract; no code change can finish it.
 
 | Item | Status | Evidence or next step |
 |------|--------|-----------------------|
-| Test suite | Done | Local full suite on 2026-12-18: 1,943 passed, 26 skipped (PostgreSQL and live E2E need services). CI runs the PostgreSQL, multi-tenant, and E2E suites. Live demo smoke on 2026-12-18: `/api/health` and `/api/ready` returned ready, signed-scope assessment wrote SARIF, and out-of-scope port was denied |
+| Test suite | Done | Local full suite on 2026-12-18: 1,955 passed, 26 skipped (PostgreSQL and live E2E need services). CI runs the PostgreSQL, multi-tenant, and E2E suites. Live demo smoke on 2026-12-18: `/api/health` and `/api/ready` returned ready, signed-scope assessment wrote SARIF, and out-of-scope port was denied |
+| Target ownership enforcement | Done | `/api/ownership` challenge and verify routes plus enforcement on `/api/assess` and `/api/probe`; DNS TXT or HTTP proof required for non-local targets in managed mode by default. Tests in `tests/unit/test_ownership.py` |
 | PostgreSQL suites | Done | CI runs RLS, queue, job-transition, verifier-read-only, and failover tests against PostgreSQL; local kind PostgreSQL 18 verified app-role and migration hooks |
 | Lint, format, types | Done | `ruff check`, `ruff format --check`, `mypy src/` passed on 2026-12-18 |
 | Wheel builds and installs | Done | `python -m build --wheel`; install in a clean environment; `ishastra --version` |

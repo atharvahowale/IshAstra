@@ -23,6 +23,7 @@ from ishastra.api.deps import (
     check_target_or_raise,
     deny_async,
     require_auth,
+    require_target_ownership,
     tenant_filter,
     tenant_scope_async,
     visible_org_ids,
@@ -206,6 +207,7 @@ async def create_assessment(
 
     snapshot = await tenant_scope_async(tenant, req.policy_id)
     check_target_or_raise(target, snapshot)
+    await require_target_ownership(target, tenant)
 
     include_hosts = tenant.get("include_hosts")
     if include_hosts:

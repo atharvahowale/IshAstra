@@ -200,6 +200,8 @@ SEALED_EVENTS = frozenset(
         "security_denied",
         "webhook_added",
         "monitor_configured",
+        "ownership_challenge_created",
+        "ownership_verified",
         "policy_created",
         "policy_updated",
         "policy_revoked",
@@ -331,3 +333,48 @@ async def check_scope_or_raise_async(target: str, tenant: Tenant | None = None) 
         check_target_or_raise(target, snapshot)
     else:
         check_target_or_raise(target, None)
+
+
+async def require_target_ownership(target: str, tenant: Tenant) -> None:
+    """Refuse non-local hosted targets the tenant has not proven it controls.
+
+    ``ISHASTRA_REQUIRE_TARGET_OWNERSHIP`` controls the mode: ``managed``
+    (default) enforces it in hosted/managed authorization mode, ``all``
+    enforces it in global mode too, and ``off`` disables the check.
+    Local-only hosts never need a challenge.
+    """
+    from urllib.parse import urlparse
+
+    from ishastra.core import ownership, store
+    from ishastra.core.urls import parse_url
+
+    parsed = parse_url(target) or urlparse(target)
+    host = (parsed.hostname or "").strip().rstrip(".").lower()
+    if not host:
+        return
+    try:
+        if ownership.is_local_host(host):
+            return
+    except ValueError:
+        pass
+    mode = get_settings().target_ownership
+    if mode == "off":
+        return
+    if mode == "managed" and not await managed_mode_async():
+        return
+    try:
+        normalized = ownership.normalize_host(host)
+    except ValueError:
+        await deny_async(
+            tenant,
+            "target_ownership_required",
+            "Ownership verification requires a DNS hostname target, not an IP address",
+        )
+    if await store.is_host_ownership_verified(tenant["tenant_id"], normalized):
+        return
+    await deny_async(
+        tenant,
+        "target_ownership_required",
+        f"Ownership of {normalized} is not verified for this tenant; "
+        "create and verify an ownership challenge first",
+    )

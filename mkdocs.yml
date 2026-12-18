@@ -145,6 +145,7 @@ nav:
       - Assessments: api/assessments.md
       - Findings: api/findings.md
       - Scope Management: api/scope-management.md
+      - Target Ownership: api/ownership.md
       - Webhooks: api/webhooks.md
   - Compliance:
       - Overview: compliance/overview.md

@@ -132,3 +132,4 @@ Verifies a proof pack against the gate and issuer keys. See
 
 - [Authentication](authentication.md)
 - [Assessments API](assessments.md)
+- [Target Ownership API](ownership.md)

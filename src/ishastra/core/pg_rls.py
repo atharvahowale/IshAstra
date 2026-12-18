@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Any
 
-RLS_SCHEMA_VERSION = 29
+RLS_SCHEMA_VERSION = 30
 
 
 TENANT_COLUMNS: dict[str, str] = {
@@ -25,6 +25,7 @@ TENANT_COLUMNS: dict[str, str] = {
     "api_keys": "tenant_id",
     "audit_log": "tenant",
     "engagement_policies": "tenant_id",
+    "target_ownership": "tenant_id",
     "evidence_packs": "tenant",
     "assets": "tenant",
     "finding_events": "tenant",

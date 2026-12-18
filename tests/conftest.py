@@ -52,6 +52,16 @@ async def reset_store_per_test():
         _database.discard_sync()
 
 
+@pytest.fixture(autouse=True)
+def reset_policy_registry() -> Generator[None, None, None]:
+    """Keep the in-memory policy registry isolated between tests."""
+    from ishastra.core import policies
+
+    policies.registry._policies.clear()
+    yield
+    policies.registry._policies.clear()
+
+
 HTTPBIN_URL = os.environ.get("ISHASTRA_HTTPBIN_URL", "https://httpbin.org")
 JUICE_SHOP_URL = os.environ.get("ISHASTRA_JUICE_SHOP_URL", "http://localhost:3000")
 ISHASTRA_API_URL = os.environ.get("ISHASTRA_API_URL", "http://localhost:8000")

@@ -37,7 +37,17 @@ from ishastra.api.deps import (
     settings as deps_settings,
 )
 from ishastra.api.middleware import RLSTenantMiddleware, SecurityHeadersMiddleware
-from ishastra.api.routers import assessments, assets, exceptions, findings, monitoring, probe, system, tenants
+from ishastra.api.routers import (
+    assessments,
+    assets,
+    exceptions,
+    findings,
+    monitoring,
+    ownership,
+    probe,
+    system,
+    tenants,
+)
 from ishastra.api.routers import auth as auth_router
 from ishastra.api.routers import compliance as compliance_router
 from ishastra.api.routers import organizations_v2 as organizations_v2_router
@@ -379,6 +389,7 @@ def create_app() -> FastAPI:
         assets,
         exceptions,
         findings,
+        ownership,
         probe,
         tenants,
         monitoring,
