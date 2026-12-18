@@ -4,7 +4,7 @@ NAMESPACE ?= ishastra-system
 RELEASE ?= ishastra
 PLATFORM ?= linux/amd64,linux/arm64
 
-.PHONY: help build push build-and-push deploy verify clean test readiness
+.PHONY: help build push build-and-push deploy verify clean test readiness docs
 
 help:
 	@grep -E '^[a-zA-Z_-]+:.*?##' Makefile | awk 'BEGIN {FS = ":.*?##"}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -75,6 +75,9 @@ dr-backup: ## Create verified database backup
 dr-failover: ## Initiate DR failover (with confirmation)
 	@read -p "This will initiate failover. Continue? [y/N] " confirm && [ "$$confirm" = "y" ]
 	kubectl exec -n $(NAMESPACE) deploy/$(RELEASE)-operator -- ishastra standby-promote --verify
+
+docs: ## Build the documentation site
+	mkdocs build --strict
 
 test: ## Run full test suite with coverage
 	python3 -m pytest tests/ --cov=src --cov-report=term-missing --cov-fail-under=60
