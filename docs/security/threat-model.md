@@ -55,8 +55,10 @@ decision is recorded in the audit chain. It does **not** prove:
   a contract, a scope-of-work approval, or a compliance certificate.
 
 For a hosted service, non-local targets should require ownership verification
-(DNS TXT or HTTP file challenge). That control is on the roadmap and is not
-implemented today.
+(DNS TXT or HTTP file challenge). The verification helper is implemented in
+`src/ishastra/core/ownership.py` and exposed as `ishastra verify-ownership`.
+It is not yet enforced by the API for hosted use; that integration remains on
+the roadmap.
 
 ## Residual risks
 

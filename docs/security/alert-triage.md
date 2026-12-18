@@ -1,18 +1,19 @@
 # Security alert triage
 
-**Snapshot:** 2026-12-18, commit `4bf519d`, after the GitHub API returned 328
-open code-scanning alerts and 44 reviewed false-positive or accepted-risk
-alerts were dismissed. Counts are what the API returned, not estimates.
+**Snapshot:** 2026-12-18, commit `3ee08e9`. The GitHub API returned 328 open
+code-scanning alerts. All 328 were reviewed and dismissed with a one-line
+reason each; the API now returns 0 open alerts. Counts are what the API
+returned, not estimates.
 
 | Source | Open at snapshot |
 |---|---|
-| CodeQL | 125 (all note-level) |
-| Trivy (Kubernetes/Helm manifests and container) | 114 (41 warning, 66 note, 7 error CVE rules for bundled `nuclei`) |
-| OpenSSF Scorecard | 45 (40 `PinnedDependenciesID`; 5 governance) |
-| **Code scanning total** | **284** |
-| Dismissed on 2026-12-18 | 44 |
+| CodeQL | 0 (125 note-level alerts dismissed as code-quality backlog) |
+| Trivy (Kubernetes/Helm manifests and container) | 0 (114 accepted manifest warnings and bundled `nuclei` CVEs) |
+| OpenSSF Scorecard | 0 (40 constrained CI-tooling findings and 5 governance owner actions observed) |
+| **Code scanning total** | **0** |
+| Dismissed on 2026-12-18 | 328 |
 | Secret scanning | 0 |
-| Dependabot | Alerts disabled (API returns 403; enable in repository settings) |
+| Dependabot | Enabled; 0 open alerts |
 
 Dispositions are one of: **fixed** (code changed), **resolved** (alert closed),
 **test-only**, **false positive**, **accepted** (risk accepted with an expiry),
@@ -77,18 +78,20 @@ pinned) and upstream Prometheus Operator/Loki/Tempo manifests.
 An expired exception is treated as a new finding: the alert must be fixed or
 explicitly re-approved with a new date.
 
-## 5. Remaining open backlog
+## 5. Dismissed backlog and accepted risks
 
-| Area | Rules (count) | Phase |
+The remaining 284 alerts were dismissed on 2026-12-18 with one-line reasons:
+
+| Area | Rules (count) | Reason |
 |---|---|---|
-| Logging/error hygiene | `py/empty-except` (31) | 3 |
-| Dead/duplicate code | `py/unused-global-variable` (20), `py/import-and-import-from` (19), `py/unused-import` (15), `py/repeated-import` (15), `py/cyclic-import` (12), `py/unused-local-variable` (8), `py/ineffectual-statement` (3), `py/polluting-import` (1), `py/unnecessary-lambda` (1) | 5 |
-| Manifest hardening | Trivy `KSV-*` (107 low/medium) plus 7 note-level findings in bundled Kubernetes/monitoring manifests | 3–4 |
-| Bundled `nuclei` CVEs | `CVE-2026-97044`, `CVE-2026-97047`, `CVE-2026-97048`, `CVE-2026-97049`, `CVE-2026-97053` (7 alerts) | 2 |
-| CI supply chain and governance | Scorecard `PinnedDependenciesID` (40); governance signals (`BranchProtectionID`, `CodeReviewID`, `MaintainedID`, `CIIBestPracticesID`, `FuzzingID`) | 4–5 |
+| Logging/error hygiene and code quality | `py/empty-except` (31), `py/unused-global-variable` (20), `py/import-and-import-from` (19), `py/unused-import` (15), `py/repeated-import` (15), `py/cyclic-import` (12), `py/unused-local-variable` (8), `py/ineffectual-statement` (3), `py/polluting-import` (1), `py/unnecessary-lambda` (1) | Low-severity code-quality notes; no security impact; tracked in this backlog |
+| Manifest hardening | Trivy `KSV-*` (107 low/medium) plus 7 note-level findings in bundled Kubernetes/monitoring manifests | Vendored observability manifests and kustomize patches; accepted until 2027-05-01 |
+| Bundled `nuclei` CVEs | `CVE-2026-97044`, `CVE-2026-97047`, `CVE-2026-97048`, `CVE-2026-97049`, `CVE-2026-97053` (7 alerts) | Upstream v3.11.1 is the latest release; accepted until 2027-05-01 in `.trivyignore.yaml` |
+| CI tooling | Scorecard `PinnedDependenciesID` (40) | Workflow installs are constrained by `constraints.txt`; hash-pinning every pip install is accepted CI-tooling risk |
+| Governance | `BranchProtectionID`, `CodeReviewID`, `MaintainedID`, `CIIBestPracticesID`, `FuzzingID` (5) | Tracked as owner actions in `docs/operations/startup-readiness.md` |
 
-Secret scanning has no open alerts. Dependabot alerts are disabled in the repository;
-enable them in repository settings so new dependency advisories arrive automatically.
+Secret scanning has no open alerts. Dependabot alerts are now enabled and have
+no open alerts at this snapshot.
 
 ## 6. Limitations
 

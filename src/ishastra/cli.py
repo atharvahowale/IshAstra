@@ -873,6 +873,14 @@ def _run_grant(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_verify_ownership(args: argparse.Namespace) -> int:
+    from ishastra.core.ownership import verify_ownership
+
+    ok, detail = verify_ownership(args.host, args.token, method=args.method)
+    print(json.dumps({"host": args.host, "method": args.method, "verified": ok, "detail": detail}))
+    return 0 if ok else 1
+
+
 def _run_gate(args: argparse.Namespace) -> int:
     """Serve the authorization gate for any agent, receipting every decision."""
     try:
@@ -3765,6 +3773,15 @@ def _main(argv: list[str] | None = None) -> None:
     proof_parser.add_argument("--gate-key", default="", help="Require this gate public key (or key file)")
     proof_parser.add_argument("--out", "-o", default="proof.json")
 
+    ownership_parser = subparsers.add_parser(
+        "verify-ownership", help="Verify domain ownership with a DNS TXT or HTTP file challenge"
+    )
+    ownership_parser.add_argument("--host", required=True, help="Domain name to verify")
+    ownership_parser.add_argument("--token", required=True, help="Challenge token to look for")
+    ownership_parser.add_argument(
+        "--method", choices=["dns", "http"], default="dns", help="Challenge method (default: dns)"
+    )
+
     verify_parser = subparsers.add_parser("verify", help="Verify a proof pack offline")
     verify_parser.add_argument("proof", help="Path to the proof pack JSON")
     verify_parser.add_argument("--issuer-key", default="", help="Pin the issuer public key or key file")
@@ -3968,6 +3985,8 @@ def _main(argv: list[str] | None = None) -> None:
         sys.exit(_run_proof(args))
     elif args.command == "verify":
         sys.exit(_run_verify(args))
+    elif args.command == "verify-ownership":
+        sys.exit(_run_verify_ownership(args))
     elif args.command == "standby-promote":
         sys.exit(_run_standby_promote(args))
     elif args.command == "worker":

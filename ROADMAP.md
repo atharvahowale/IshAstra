@@ -184,7 +184,7 @@ criterion belong here.
 | Item | Why | Exit criterion |
 | :--- | :-- | :------------- |
 | Publish to PyPI via trusted publishing | `pip install ishastra` fails today; `.github/workflows/release.yml` already uses OIDC and needs no card or token | A clean machine installs from PyPI and `ishastra demo` serves |
-| Ownership verification for non-local targets | A signed scope proves the operator's declaration, not target ownership | DNS TXT or HTTP file challenge shown for non-local targets; tests cover pass/fail and missing-record cases |
+| Ownership verification for non-local targets | A signed scope proves the operator's declaration, not target ownership | CLI helper and tests exist (`src/ishastra/core/ownership.py`, `ishastra verify-ownership`); wire it into the hosted API before accepting non-local targets |
 | End-to-end stack job in CI | The image builds and the compose files validate, but nothing proves the stack starts together | CI builds the image, runs `docker compose up`, asserts `/api/ready`, runs one scan against a local target |
 | OpenSSF Best Practices badge (passing) | Scorecard scores the badge; the criteria (description, contribution process, license, release notes, vulnerability reporting) are already met | Badge registered at bestpractices.dev and linked from README |
 
