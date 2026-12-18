@@ -192,12 +192,12 @@ Returns a **single, immutable `Destination`** that adapters MUST connect to. Thi
 ```python
 @dataclass(frozen=True)
 class Destination:
-    scheme: str        # "https"
-    host: str          # "api.example.com"
-    port: int          # 443
-    ip: str            # "10.0.0.1"  (PINNED - validated at Layer 2)
-    resolved_at: float # Unix timestamp
-    ttl: int           # Remaining TTL seconds
+    scheme: str  # "https"
+    host: str  # "api.example.com"
+    port: int  # 443
+    ip: str  # "10.0.0.1"  (PINNED - validated at Layer 2)
+    resolved_at: float  # Unix timestamp
+    ttl: int  # Remaining TTL seconds
 ```
 
 ### Selection Algorithm
@@ -205,8 +205,8 @@ class Destination:
 ```python
 def _select_destination(addresses: list[str], parsed: ParsedURL) -> Destination:
     # Prefer IPv6 if available and authorized
-    ipv6 = [a for a in addresses if ':' in a]
-    ipv4 = [a for a in addresses if '.' in a]
+    ipv6 = [a for a in addresses if ":" in a]
+    ipv4 = [a for a in addresses if "." in a]
 
     # Deterministic selection: first authorized IPv6, else first IPv4
     selected_ip = ipv6[0] if ipv6 else ipv4[0]
@@ -217,7 +217,7 @@ def _select_destination(addresses: list[str], parsed: ParsedURL) -> Destination:
         port=parsed.port,
         ip=selected_ip,
         resolved_at=time.time(),
-        ttl=calculate_ttl(addresses)
+        ttl=calculate_ttl(addresses),
     )
 ```
 
@@ -263,6 +263,7 @@ Workers run multiple assessments concurrently. Scope documents must not leak bet
 # ContextVar holds current task's scope
 _current_scope: ContextVar[Scope | None] = ContextVar("_current_scope", default=None)
 
+
 class ScopeContext:
     def __init__(self, scope: Scope):
         self.scope = scope
@@ -274,6 +275,7 @@ class ScopeContext:
 
     def __exit__(self, *args):
         _current_scope.reset(self.token)
+
 
 # Usage in worker
 async def run_assessment(assessment: Assessment):
@@ -322,12 +324,12 @@ class GateObserver(Protocol):
 ```python
 @dataclass
 class CheckContext:
-    task_id: str           # Unique task identifier
-    scope_id: str          # Scope document ID
-    url: str               # Original URL
-    layer: int             # 1, 2, or 3
-    timestamp: float       # Unix timestamp
-    metadata: dict         # Custom fields
+    task_id: str  # Unique task identifier
+    scope_id: str  # Scope document ID
+    url: str  # Original URL
+    layer: int  # 1, 2, or 3
+    timestamp: float  # Unix timestamp
+    metadata: dict  # Custom fields
 ```
 
 ### Built-in Observer: IshAstraProofObserver
@@ -544,11 +546,11 @@ pytest tests/benchmarks/test_scope_gate_bench.py --benchmark-only
 
 ```python
 import logging
-logging.getLogger("ishastra.security.authorization.scope").setLevel(logging.DEBUG)
 
-# Or via env
-ISHASTRA_LOG_LEVEL=DEBUG
+logging.getLogger("ishastra.security.authorization.scope").setLevel(logging.DEBUG)
 ```
+
+Or set `ISHASTRA_LOG_LEVEL=DEBUG` in the environment.
 
 Shows: Layer decisions, DNS resolution, IP matching, pinned destination selection.
 

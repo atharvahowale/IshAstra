@@ -95,6 +95,7 @@ CI runs the same checks. PRs failing any gate are blocked.
 from ishastra.core.adapter_base import Adapter, AdapterResult, checked_destination
 from ishastra.core.findings import Finding
 
+
 class MyNewAdapter(Adapter):
     id = "ishastra-my-new"
     version = "1.0"

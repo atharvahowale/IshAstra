@@ -218,11 +218,7 @@ from ishastra.core.scope_signing import JWKSManager
 # Create scope document
 scope = ScopeDocument(
     version=2,
-    metadata=ScopeMetadata(
-        name="Production",
-        owner="security@example.com",
-        expires=datetime(2024, 12, 31)
-    ),
+    metadata=ScopeMetadata(name="Production", owner="security@example.com", expires=datetime(2024, 12, 31)),
     authorized_networks=["10.0.0.0/8", "192.168.0.0/16"],
     include_hosts=["api.example.com"],
     exclude_hosts=["admin.example.com"],
@@ -376,22 +372,16 @@ v1 scope documents are not supported. Convert:
 
 ```python
 # v1 format
-{
-  "scope": {
-    "include": ["api.example.com"],
-    "exclude": ["admin.example.com"],
-    "networks": ["10.0.0.0/8"]
-  }
-}
+{"scope": {"include": ["api.example.com"], "exclude": ["admin.example.com"], "networks": ["10.0.0.0/8"]}}
 
 # v2 format
 {
-  "version": 2,
-  "metadata": {"name": "Migrated", "owner": "team@example.com"},
-  "authorized_networks": ["10.0.0.0/8"],
-  "include_hosts": ["api.example.com"],
-  "exclude_hosts": ["admin.example.com"],
-  "allowed_ports": [80, 443, 8080, 8443]
+    "version": 2,
+    "metadata": {"name": "Migrated", "owner": "team@example.com"},
+    "authorized_networks": ["10.0.0.0/8"],
+    "include_hosts": ["api.example.com"],
+    "exclude_hosts": ["admin.example.com"],
+    "allowed_ports": [80, 443, 8080, 8443],
 }
 ```
 

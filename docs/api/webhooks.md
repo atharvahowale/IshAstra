@@ -57,6 +57,7 @@ bytes before parsing JSON, and compare in constant time:
 import hashlib
 import hmac
 
+
 def verify(body: bytes, signature_header: str, secret: str) -> bool:
     expected = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, signature_header)
@@ -66,6 +67,7 @@ def verify(body: bytes, signature_header: str, secret: str) -> bool:
 from fastapi import FastAPI, HTTPException, Request
 
 app = FastAPI()
+
 
 @app.post("/ishastra-alerts")
 async def receive(request: Request):

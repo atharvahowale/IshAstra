@@ -97,6 +97,7 @@ Changes to Python files auto-reload the API.
 ### Add Breakpoint in Code
 ```python
 import debugpy
+
 debugpy.listen(("0.0.0.0", 5678))
 debugpy.wait_for_client()  # Blocks until debugger attaches
 ```

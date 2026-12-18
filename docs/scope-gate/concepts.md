@@ -174,8 +174,10 @@ If scope stored in global variable → LEAKAGE
 ```python
 import contextvars
 
-_current_scope: contextvars.ContextVar[ScopeDocument | None] = \
-    contextvars.ContextVar("_current_scope", default=None)
+_current_scope: contextvars.ContextVar[ScopeDocument | None] = contextvars.ContextVar(
+    "_current_scope", default=None
+)
+
 
 class ScopeContext:
     def __init__(self, scope: ScopeDocument):
@@ -188,6 +190,7 @@ class ScopeContext:
 
     def __exit__(self, *args):
         _current_scope.reset(self.token)
+
 
 # Usage - automatic isolation
 async def run_task(task: Task):
@@ -217,12 +220,12 @@ CheckContext → GateObserver → GateReceipt (signed)
 ```python
 @dataclass
 class CheckContext:
-    task_id: str           # Unique task identifier
-    scope_id: str          # Scope document ID
-    url: str               # Original URL
-    layer: int             # 1, 2, or 3
-    timestamp: float       # Unix timestamp
-    metadata: dict         # Custom fields (IPs, destination, etc.)
+    task_id: str  # Unique task identifier
+    scope_id: str  # Scope document ID
+    url: str  # Original URL
+    layer: int  # 1, 2, or 3
+    timestamp: float  # Unix timestamp
+    metadata: dict  # Custom fields (IPs, destination, etc.)
 ```
 
 ### Built-in Observer

@@ -180,10 +180,7 @@ class BreakGlassManager:
         await self.db.save_request(request)
 
         # Notify approvers
-        await self.notifier.notify_approvers(
-            scope.break_glass.approvers,
-            request
-        )
+        await self.notifier.notify_approvers(scope.break_glass.approvers, request)
 
         return request
 
@@ -210,10 +207,12 @@ class BreakGlassManager:
                 raise MFAVerificationError()
 
         # Record approval
-        request.approvals.append(BreakGlassApproval(
-            approver=approver,
-            approved_at=datetime.utcnow(),
-        ))
+        request.approvals.append(
+            BreakGlassApproval(
+                approver=approver,
+                approved_at=datetime.utcnow(),
+            )
+        )
 
         # Check if fully approved
         if len(request.approvals) >= 2:
@@ -454,10 +453,15 @@ async def revoke(self, request_id: str, reason: str):
         await self.db.delete_scope(request.extended_scope_id)
 
     # Notify all workers (via Redis pub/sub)
-    await self.redis.publish("break-glass:revoked", json.dumps({
-        "scope_id": request.scope_id,
-        "extended_scope_id": request.extended_scope_id,
-    }))
+    await self.redis.publish(
+        "break-glass:revoked",
+        json.dumps(
+            {
+                "scope_id": request.scope_id,
+                "extended_scope_id": request.extended_scope_id,
+            }
+        ),
+    )
 ```
 
 ---
