@@ -1,6 +1,6 @@
 # Security Policy
 
-**Version:** 4.0.1 · **Last updated:** 2026-12-18
+**Version:** 4.0.2 · **Last updated:** 2026-12-18
 
 IshAstra runs security tools, so the platform itself is held to the same standard:
 default-deny authorization, tamper-evident audit, and no silent failure paths.
@@ -11,9 +11,10 @@ do not claim.
 
 | Version | Supported | Notes |
 |---------|-----------|-------|
-| 4.0.1 | Yes | Active fixes |
+| 4.0.2 | Yes | Active fixes |
+| 4.0.1 | Yes | Security fixes only |
 | 4.0.0 | Yes | Security fixes only |
-| 3.5.x | No | Upgrade to 4.0.1 |
+| 3.5.x | No | Upgrade to 4.0.2 |
 | < 3.5 | No | — |
 
 Only the latest release on `main` receives security fixes.

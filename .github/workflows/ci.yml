@@ -730,6 +730,7 @@ jobs:
           ISHASTRA_DATABASE_URL: ""
           ISHASTRA_WORKERS: "1"
           ISHASTRA_SKIP_REDIS_INIT: "1"
+          ISHASTRA_RATE_LIMIT_DISABLED: "1"
         run: |
           nohup setsid python -m uvicorn ishastra.api.app:create_app \
             --host 127.0.0.1 --port 8000 --factory > /tmp/uvicorn.log 2>&1 &

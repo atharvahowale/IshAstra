@@ -137,8 +137,8 @@ class IshastraUser(HttpUser):
 
     @task(1)
     def get_metrics(self):
-        """Get Prometheus metrics."""
-        with self.client.get("/metrics", headers=self.public_headers, catch_response=True) as response:
+        """Get Prometheus metrics (admin key)."""
+        with self.client.get("/api/metrics", headers=self.auth_headers, catch_response=True) as response:
             if response.status_code == 200:
                 response.success()
             else:

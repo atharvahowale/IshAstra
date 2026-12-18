@@ -8,7 +8,7 @@
 
   // Inject version badge into nav
   function injectVersionBadge() {
-    const version = document.querySelector('[data-md-version]')?.dataset.mdVersion || '4.0.1';
+    const version = document.querySelector('[data-md-version]')?.dataset.mdVersion || '4.0.2';
     const navTitle = document.querySelector('.md-header__title');
     if (navTitle && !navTitle.querySelector('.ishastra-version-badge')) {
       const badge = document.createElement('span');

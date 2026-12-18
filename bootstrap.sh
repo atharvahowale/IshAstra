@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# IshAstra v4.0.1 — one-command production bootstrap
+# IshAstra v4.0.2 — one-command production bootstrap
 # Usage:
 #   ./bootstrap.sh              # full stack (PostgreSQL + Redis + API + monitoring)
 #   ./bootstrap.sh --demo       # demo mode (SQLite, no external services)
@@ -77,7 +77,7 @@ m=re.search(r'ISHASTRA_ENCRYPTION_KEY=\"([^\"]+)\"', c); print(m.group(1) if m e
   KC_PW=$(python3 -c "import secrets; print(secrets.token_urlsafe(20))")
 
   cat > .env <<ENVEOF
-# IshAstra v4.0.1 — Production Environment (auto-generated)
+# IshAstra v4.0.2 — Production Environment (auto-generated)
 ISHASTRA_ENV=production
 ISHASTRA_API_KEY=${API_KEY}
 ISHASTRA_AUDIT_HMAC_KEY=${HMAC_KEY}
@@ -127,7 +127,7 @@ mkdir -p /var/lib/ishastra/backups 2>/dev/null || mkdir -p "$REPO_ROOT/.ishastra
 
 # ── Build image ───────────────────────────────────────────────────────────────
 info "Building Docker image (ishastra:latest)..."
-docker build -t ishastra:latest -t ishastra:4.0.1 . 2>&1 | grep -E "^#[0-9]+ (DONE|ERROR|CACHED)|Successfully|error" || true
+docker build -t ishastra:latest -t ishastra:4.0.2 . 2>&1 | grep -E "^#[0-9]+ (DONE|ERROR|CACHED)|Successfully|error" || true
 info "Image built."
 
 # ── Start core services ───────────────────────────────────────────────────────
@@ -169,7 +169,7 @@ GF_PW=$(grep GRAFANA_PASSWORD .env | cut -d= -f2)
 
 echo ""
 echo -e "${GREEN}════════════════════════════════════════════════════════${NC}"
-echo -e "${GREEN}  IshAstra v4.0.1 is running${NC}"
+echo -e "${GREEN}  IshAstra v4.0.2 is running${NC}"
 echo -e "${GREEN}════════════════════════════════════════════════════════${NC}"
 echo ""
 echo "  API           http://localhost:8000"

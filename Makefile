@@ -1,5 +1,5 @@
 REGISTRY ?= ghcr.io/hacker-194
-TAG ?= v4.0.1
+TAG ?= v4.0.2
 NAMESPACE ?= ishastra-system
 RELEASE ?= ishastra
 PLATFORM ?= linux/amd64,linux/arm64

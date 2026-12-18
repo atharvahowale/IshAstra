@@ -1,5 +1,22 @@
 # Changelog
 
+## 4.0.2 - 2026-12-18
+
+### Fixed
+
+- **The CI benchmark soak test no longer fails on its own harness.** The Locust
+  metrics task called `/metrics` (404) instead of `/api/metrics`, and the
+  authenticated tasks hit the default 5-requests-per-minute free-tier rate
+  limit under 100 users, producing thousands of expected 429 failures. The
+  metrics task now calls the admin endpoint, and the CI soak server sets
+  `ISHASTRA_RATE_LIMIT_DISABLED=1` so the soak measures capacity, not the rate
+  limiter. A short local soak now reports zero failures.
+
+### Changed
+
+- Released `4.0.2`; package, chart, deployment values, and container tags match
+  `4.0.2`.
+
 ## 4.0.1 - 2026-12-18
 
 ### Fixed

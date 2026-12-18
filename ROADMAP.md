@@ -23,7 +23,7 @@ the project.
 | | |
 |---|---|
 | **Status** | Wheel builds and installs cleanly; `ishastra demo` works; docs deploy from `main`; container images publish from `.github/workflows/publish.yml`. PyPI has a one-time account setup left. |
-| **Work** | Create the PyPI project once (free, no card), enable trusted publishing, set repository variable `PYPI_PUBLISH=true`, then push tag `v4.0.1` |
+| **Work** | Create the PyPI project once (free, no card), enable trusted publishing, set repository variable `PYPI_PUBLISH=true`, then push tag `v4.0.2` |
 | **Exit criterion** | `pip install ishastra && ishastra demo` works from PyPI on a clean machine; image pulls for amd64 and arm64; docs URL serves the site |
 
 ## Key Rotation and Evidence Lifecycle (0-30 days work completed)

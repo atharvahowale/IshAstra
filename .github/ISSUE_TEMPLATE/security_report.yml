@@ -71,7 +71,7 @@ body:
       label: Affected Versions
       description: Which versions/commits are affected?
       placeholder: |
-        - 4.0.1
+        - 4.0.2
         - main branch commit abc123
     validations:
       required: true

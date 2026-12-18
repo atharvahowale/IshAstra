@@ -5,7 +5,7 @@ set -euo pipefail
 NAMESPACE="${1:-ishastra-system}"
 RELEASE="${2:-ishastra}"
 REGISTRY="${REGISTRY:-ghcr.io/your-org}"
-TAG="${TAG:-v4.0.1}"
+TAG="${TAG:-v4.0.2}"
 
 echo "Deploying Ishastra ${RELEASE} to namespace ${NAMESPACE}"
 echo "Images: ${REGISTRY}/ishastra-*:${TAG}"

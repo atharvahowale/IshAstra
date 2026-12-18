@@ -1,6 +1,6 @@
 # Claims and Verification Status
 
-**Version:** 4.0.1 · **Last updated:** 2026-12-18
+**Version:** 4.0.2 · **Last updated:** 2026-12-18
 
 This document records material product claims and their verification status. It is the reference for what is **verified**, **partial**, or **unsupported**; it is not an exhaustive audit or certification. Consumers should treat **UNVERIFIED** claims as aspirational only and review the stated limits before relying on them.
 

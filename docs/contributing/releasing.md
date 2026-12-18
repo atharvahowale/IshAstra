@@ -6,7 +6,7 @@ IshAstra uses semantic versioning. The package version, Helm chart version, and 
 
 - `pyproject.toml`: `[project].version`
 - `deploy/helm/ishastra/Chart.yaml`: `version` and `appVersion`
-- Git tag: `vX.Y.Z` (for example `v4.0.1`)
+- Git tag: `vX.Y.Z` (for example `v4.0.2`)
 
 ## Pre-release checks
 
@@ -40,6 +40,6 @@ that setup, set the repository variable `PYPI_PUBLISH=true`.
 ## Creating a release
 
 ```bash
-git tag v4.0.1
-git push origin v4.0.1
+git tag v4.0.2
+git push origin v4.0.2
 ```
