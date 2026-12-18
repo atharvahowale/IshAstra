@@ -1126,7 +1126,7 @@ jobs:
             "authorized_by": "ci",
             "authorization_ref": "ci-e2e-scan",
             "include": ["127.0.0.1", "test-target"],
-            "authorized_networks": ["127.0.0.0/8"],
+            "authorized_networks": ["127.0.0.0/8", "172.16.0.0/12"],
             "allowed_ports": [8080],
             "allow_broad_networks": false
           }
